@@ -1,3 +1,6 @@
+[![Paper DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25655582.svg)](https://doi.org/10.5281/zenodo.25655582)
+[![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25655836.svg)](https://doi.org/10.5281/zenodo.25655836)
+
 # Elitzur.jl
 
 Pure-Julia **Quantum Zeno & Interaction-Free Imaging** simulation and protocol optimization engine for phototoxicity-limited biological microscopy.
@@ -32,3 +35,30 @@ julia --threads=auto run_all.jl
 ```
 
 Runs the full verification suite (**666 automated tests**), metrology benchmarks, phase diagrams, and 2D imaging experiments.
+
+
+## Citation
+
+If you use `Elitzur.jl` in your research, please cite the accompanying preprint and software archive:
+
+```bibtex
+@article{guney2026elitzur_paper,
+  author = {G{\"u}ney, Umut},
+  title  = {Elitzur.jl: Open-System Quantum Zeno Protocol Optimization and Equal-Damage 2D Biological Imaging},
+  year   = {2026},
+  month  = dec,
+  doi    = {10.5281/zenodo.25655582},
+  url    = {https://doi.org/10.5281/zenodo.25655582}
+}
+
+@software{guney2026elitzur_software,
+  author    = {G{\"u}ney, Umut},
+  title     = {Elitzur.jl},
+  version   = {1.0.0},
+  year      = {2026},
+  month     = dec,
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25655836},
+  url       = {https://doi.org/10.5281/zenodo.25655836}
+}
+```

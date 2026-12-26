@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use Elitzur.jl in your research, please cite both the software and the accompanying preprint."
+title: "Elitzur.jl: Open-System Quantum Zeno Protocol Optimization and Equal-Damage 2D Biological Imaging"
+version: "1.0.0"
+date-released: 2026-12-26
+doi: 10.5281/zenodo.25655836
+url: "https://github.com/umuttanhediyeler/Elitzur.jl"
+repository-code: "https://github.com/umuttanhediyeler/Elitzur.jl"
+authors:
+  - family-names: "Güney"
+    given-names: "Umut"
+    affiliation: "Istanbul University"
+preferred-citation:
+  type: article
+  title: "Elitzur.jl: Open-System Quantum Zeno Protocol Optimization and Equal-Damage 2D Biological Imaging"
+  authors:
+    - family-names: "Güney"
+      given-names: "Umut"
+      affiliation: "Istanbul University"
+  year: 2026
+  month: 12
+  doi: 10.5281/zenodo.25655582
+  url: "https://doi.org/10.5281/zenodo.25655582"
