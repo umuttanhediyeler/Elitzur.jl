@@ -138,6 +138,50 @@ Confocal HeLa & 9.23 (63.2\%) & 13.64 (78.3\%) & \textbf{15.69 (80.4\%)} \\
 \end{tabular}}
 \end{table}
 
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/real_hela_cell_comparison.png}
+    \caption{Equal-damage ($1{,}000$ absorbed photons) 2D imaging comparison on confocal HeLa cells \cite{ivankovic2007hela}. Simplex-constrained ($\sum \theta_k = \pi/2$) Zeno imaging achieves $15.69\text{ dB}$ PSNR ($80.4\%$ accuracy), outperforming both classical laser imaging ($9.23\text{ dB}$) and fixed-angle Zeno ($13.64\text{ dB}$).}
+    \label{fig:hela}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/real_blood_cell_comparison.png}
+    \caption{Equal-damage ($1{,}000$ absorbed photons) 2D imaging comparison on a Wright-stained peripheral blood smear micrograph \cite{haggstrom2021blood}, demonstrating $+5.21\text{ dB}$ PSNR gain and $+27.7$ percentage-point accuracy improvement over classical laser imaging.}
+    \label{fig:blood}
+\end{figure*}
+
+As summarized in Table~\ref{tab:2d_benchmarks} and visualized in Figures~\ref{fig:hela}--\ref{fig:blood}, Quantum Zeno imaging consistently outperforms classical laser imaging by $+5.21\text{ dB}$ to $+6.72\text{ dB}$ at equal phototoxicity. Across 5 independent Monte Carlo seeds on the synthetic phantom, Simplex-optimized Zeno achieves $15.13 \pm 0.10\text{ dB}$ PSNR ($98.29 \pm 0.07\%$ accuracy) versus $8.41 \pm 0.05\text{ dB}$ ($67.88 \pm 0.27\%$) for the classical camera. Crucially, on the confocal HeLa cells---characterized by semi-transparent cytoplasmic gradients and dense nuclei---simplex-constrained optimization surpasses even fixed-angle Zeno by $+2.05\text{ dB}$ ($15.69\text{ dB}$ vs.\ $13.64\text{ dB}$), demonstrating the practical value of tailored beam-splitter schedules on continuous biological tissues.
+
+\section{Software Architecture and Reproducibility}
+\texttt{Elitzur.jl} is implemented entirely in pure Julia ($\ge 1.10$) using only standard-library modules (\texttt{LinearAlgebra}, \texttt{Statistics}, \texttt{Random}, \texttt{TOML}, \texttt{Printf}), ensuring zero external dependency overhead and full cross-platform reproducibility. The modular architecture separates open-system physics (\texttt{physics\_core.jl}), metrology (\texttt{metrology.jl}), BFGS optimization (\texttt{optimizer.jl}), phase-diagram sweeps (\texttt{phase\_diagram.jl}), 2D imaging (\texttt{imaging\_2d.jl}), and JSON/SVG reporting (\texttt{reporting.jl}). All results, figures, and \texttt{protocol\_recipe.json} hardware schedules can be reproduced via \texttt{julia --threads=auto run\_all.jl}.
+
+\section{Conclusion}
+We have introduced \texttt{Elitzur.jl}, a validated open-quantum-system simulation and optimization engine for phototoxicity-limited biological microscopy. By unifying Kraus-operator noise modeling, fair phase-contrast benchmarks, and simplex-constrained variable-angle optimization, the framework demonstrates substantial equal-damage imaging gains across real biological micrographs while providing experimentalists with directly actionable optical cavity recipes.
+
+\section*{Acknowledgments}
+The author gratefully acknowledges \textbf{Prof.\ Dr.\ Mehmet Hakan Satman} (Department of Econometrics, Istanbul University) for his invaluable mentorship, architectural feedback, and guidance in idiomatic Julia programming throughout the development of \texttt{Elitzur.jl}. The author also acknowledges Mikael H\"aggstr\"om, M.D.\ for releasing the peripheral blood smear micrograph under the CC0 1.0 Public Domain Dedication \cite{haggstrom2021blood}, and Ivankovi\'c et al.\ for the confocal HeLa cell micrograph \cite{ivankovic2007hela}.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\begin{figure*}[t]
+  \centering
+  \begin{tabular}{@{}cc@{}}
+%     \includegraphics[width=0.47\linewidth]{fig_ground_truth.png} &
+%     \includegraphics[width=0.47\linewidth]{fig_classical_laser.png} \\
+    \footnotesize Ground Truth ($T \in [0.08, 1.00]$) &
+    \footnotesize Classical Laser (PSNR: $8.41\text{ dB}$, Acc: $67.88\%$, Abs: $1000.0$) \\[6pt]
+%     \includegraphics[width=0.47\linewidth]{fig_fixed_zeno.png} &
+%     \includegraphics[width=0.47\linewidth]{fig_simplex_zeno.png} \\
+    \footnotesize Fixed Zeno (PSNR: $15.00\text{ dB}$, Acc: $98.41\%$, Abs: $998.0$) &
+    \footnotesize Simplex Zeno (PSNR: $15.13\text{ dB}$, Acc: $98.29\%$, Abs: $1002.7$)
+  \end{tabular}
+  \caption{Equal-damage ($48\times 48$, 5-seed) 2D simulated reconstructions with per-panel PSNR, binary accuracy, and absorbed photons.}
+  \label{fig:2d_grid}
+\end{figure*}
+
 \end{document}
 
 % Note: All 2D imaging metrics (phantom, blood smear, HeLa) are numerical simulations on derived inputs, not experimental quantum microscopy.
