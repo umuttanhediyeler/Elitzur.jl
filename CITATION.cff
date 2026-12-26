@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use Elitzur.jl in your research, please cite both the software and the accompanying preprint."
 title: "Elitzur.jl: Open-System Quantum Zeno Protocol Optimization and Equal-Damage 2D Biological Imaging"
-version: "1.0.0"
+version: "3.0.0"
 date-released: 2026-12-26
 doi: 10.5281/zenodo.25655836
 url: "https://github.com/umuttanhediyeler/Elitzur.jl"
