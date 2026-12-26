@@ -166,6 +166,22 @@ The author gratefully acknowledges \textbf{Prof.\ Dr.\ Mehmet Hakan Satman} (Dep
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 
+\begin{figure*}[t]
+  \centering
+  \begin{tabular}{@{}cc@{}}
+    \includegraphics[width=0.47\linewidth]{fig_ground_truth.png} &
+    \includegraphics[width=0.47\linewidth]{fig_classical_laser.png} \\
+    \footnotesize Ground Truth ($T \in [0.08, 1.00]$) &
+    \footnotesize Classical Laser (PSNR: $8.41\text{ dB}$, Acc: $67.88\%$, Abs: $1000.0$) \\[6pt]
+    \includegraphics[width=0.47\linewidth]{fig_fixed_zeno.png} &
+    \includegraphics[width=0.47\linewidth]{fig_simplex_zeno.png} \\
+    \footnotesize Fixed Zeno (PSNR: $15.00\text{ dB}$, Acc: $98.41\%$, Abs: $998.0$) &
+    \footnotesize Simplex Zeno (PSNR: $15.13\text{ dB}$, Acc: $98.29\%$, Abs: $1002.7$)
+  \end{tabular}
+  \caption{Equal-damage ($48\times 48$, 5-seed) 2D simulated reconstructions with per-panel PSNR, binary accuracy, and absorbed photons.}
+  \label{fig:2d_grid}
+\end{figure*}
+
 \end{document}
 
 % Note: All 2D imaging metrics (phantom, blood smear, HeLa) are numerical simulations on derived inputs, not experimental quantum microscopy.
