@@ -1,0 +1,8 @@
+name = "Kuantum Avantaji Faz Diyagrami Taramasi (Kirilma Siniri Dahil)"
+detector_eff = 0.90
+dark_count = 1e-3
+dephasing = 0.002
+N = 20
+min_mi_ratio = 0.50
+mirror_losses = [0.0, 0.005, 0.01, 0.02, 0.05, 0.10, 0.15, 0.22, 0.30, 0.40]
+transmittances = [0.0, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80]

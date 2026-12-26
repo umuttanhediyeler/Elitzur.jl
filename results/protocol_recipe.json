@@ -1,0 +1,36 @@
+{
+  "profile_name": "Ileri Duzey Fotonik Laboratuvari (SNSPD)",
+  "hardware": {
+    "mirror_loss": 0.002000,
+    "detector_eff": 0.930000,
+    "dark_count": 1.000e-05,
+    "dephasing": 0.000500
+  },
+  "object": {
+    "transmittance": 0.250000,
+    "phase_shift_rad": 0.000000
+  },
+  "joint_optimum": {
+    "optimal_N_star": 2200,
+    "bits_per_damage": 60.40421902,
+    "adv_vs_laser": 281.033191,
+    "p_absorbed": 0.00005515
+  },
+  "practical_recipe": {
+    "N": 20,
+    "total_rotation_deg": 56.0892,
+    "thetas_rad": [0.08637732, 0.04382497, 0.04363764, 0.04382485, 0.04394565, 0.04400171, 0.04415115, 0.04426376, 0.04433218, 0.04445584, 0.04452812, 0.04464150, 0.04468937, 0.04478665, 0.04488249, 0.04490702, 0.04498729, 0.04510459, 0.04532016, 0.09227868],
+    "thetas_deg": [4.9491, 2.5110, 2.5003, 2.5110, 2.5179, 2.5211, 2.5297, 2.5361, 2.5400, 2.5471, 2.5513, 2.5578, 2.5605, 2.5661, 2.5716, 2.5730, 2.5776, 2.5843, 2.5967, 5.2872],
+    "bits_per_damage": 3.38935397,
+    "mutual_info_bits": 0.39447367,
+    "p_absorbed": 0.11638609,
+    "p_mirror_loss": 0.03694014,
+    "adv_vs_laser": 15.769113,
+    "adv_vs_fock": 6.249944,
+    "fisher_info_per_damage": 3.79131406,
+    "fisher_adv_vs_laser": 0.764411,
+    "max_trace_error": 4.441e-16,
+    "final_density_matrix_object": {"rho_00": 0.842634721743, "rho_11": 0.004039040108, "rho_01_re": 0.058305477754, "rho_01_im": 0.000000000000, "rho_10_re": 0.058305477754, "rho_10_im": 0.000000000000},
+    "final_density_matrix_empty": {"rho_00": 0.301236288952, "rho_11": 0.659514668074, "rho_01_re": 0.442539244823, "rho_01_im": 0.000000000000, "rho_10_re": 0.442539244823, "rho_10_im": 0.000000000000}
+  }
+}

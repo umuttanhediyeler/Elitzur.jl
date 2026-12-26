@@ -1,0 +1,7 @@
+name = "Ideal Teorik Sistem"
+mirror_loss = 0.0
+detector_eff = 1.0
+dark_count = 0.0
+dephasing = 0.0
+N = 20
+min_mi_ratio = 0.50

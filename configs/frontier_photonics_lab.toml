@@ -1,0 +1,7 @@
+name = "Ileri Duzey Fotonik Laboratuvari (SNSPD)"
+mirror_loss = 0.002
+detector_eff = 0.93
+dark_count = 1e-5
+dephasing = 0.0005
+N = 20
+min_mi_ratio = 0.50

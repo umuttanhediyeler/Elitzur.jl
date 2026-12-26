@@ -1,0 +1,7 @@
+profile,transmittance,N,textbook_bpd,opt_bpd,gain_pct,adv_vs_laser,adv_vs_fock,p_absorbed,mutual_info,p_mirror_loss,max_trace_error
+Ideal Teorik Sistem,0.00,20,8.607645,10.484871,21.81,20.9700,10.4849,0.047688,0.500000,0.000000,4.441e-16
+Ideal Teorik Sistem,0.40,20,2.487550,3.046019,22.45,19.0744,4.6173,0.157992,0.481248,0.000000,4.441e-16
+Ileri Duzey Fotonik Laboratuvari (SNSPD),0.00,20,7.392173,9.107064,23.20,19.7386,11.1961,0.046284,0.421508,0.038288,5.551e-16
+Ileri Duzey Fotonik Laboratuvari (SNSPD),0.40,20,2.003765,2.444636,22.00,16.4919,5.3511,0.155274,0.379589,0.036185,4.441e-16
+Standart Universite Laboratuvari (SPAD),0.00,20,4.855753,6.136129,26.37,18.7186,12.5616,0.041938,0.257336,0.178054,5.551e-16
+Standart Universite Laboratuvari (SPAD),0.40,20,1.240534,1.599224,28.91,14.5786,7.3212,0.134293,0.214764,0.169846,3.331e-16

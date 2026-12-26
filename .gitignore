@@ -1,0 +1,7 @@
+.DS_Store
+*.tmp
+test/_tmp_*.jl
+results/*.pgm
+!results/cell_phantom.pgm
+!results/real_blood_cell.pgm
+!results/real_hela_cell.pgm

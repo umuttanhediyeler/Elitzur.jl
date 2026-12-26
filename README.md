@@ -1,0 +1,34 @@
+# Elitzur.jl
+
+Pure-Julia **Quantum Zeno & Interaction-Free Imaging** simulation and protocol optimization engine for phototoxicity-limited biological microscopy.
+
+`Elitzur.jl` generalizes the Elitzur-Vaidman (1993) and Kwiat et al. (1995) interaction-free measurement protocols to realistic open quantum systems (mirror loss, dephasing, dark counts) and semi-transparent, phase-shifting 2D biological tissues.
+
+## Core Capabilities
+
+- **Open Quantum System Physics:** Kraus-operator density matrix evolution with strict probability conservation (Tr(ρ) + P_abs + P_loss = 1).
+- **Metrology & Bounds:** Fisher information comparisons against classical laser cameras, classical phase-contrast interferometers, and single-Fock Quantum Cramer-Rao Bounds (QCRB).
+- **Protocol Optimization:** Simplex-constrained (∑θ_k = π/2) BFGS variable-angle beam-splitter solvers tailored to empirical tissue transmittance distributions.
+- **Zero-Dependency 2D In-Silico Benchmarks:** Equal-damage (fixed absorbed photon budget) multi-seed imaging comparisons on `.pgm` biological micrographs.
+
+## 2D Equal-Damage Benchmarks (1,000 Absorbed Photons)
+
+| Tissue / Case Study | Classical Laser | Fixed-Angle Zeno | Simplex Opt. Zeno (π/2) | Zeno Gain (PSNR) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Synthetic Cell Phantom** | 8.38 dB (68.2%) | 14.95 dB (98.6%) | 15.05 dB (98.2%) | **+6.67 dB** |
+| **Peripheral Blood Smear** | 6.46 dB (66.9%) | 11.63 dB (94.7%) | 11.67 dB (94.6%) | **+5.21 dB** |
+| **Confocal HeLa Cells** | 9.23 dB (63.2%) | 13.64 dB (78.3%) | **15.69 dB (80.4%)** | **+6.46 dB** |
+
+### Visual Comparisons
+
+![Synthetic Cell Phantom](results/2d_imaging_comparison.svg)
+![Peripheral Blood Smear](results/real_blood_cell_comparison.svg)
+![Confocal HeLa Cells](results/real_hela_cell_comparison.svg)
+
+## Quick Start
+
+```bash
+julia --threads=auto run_all.jl
+```
+
+Runs the full verification suite (**666 automated tests**), metrology benchmarks, phase diagrams, and 2D imaging experiments.

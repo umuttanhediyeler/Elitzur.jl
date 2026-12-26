@@ -1,0 +1,7 @@
+name = "Standart Universite Laboratuvari (SPAD)"
+mirror_loss = 0.01
+detector_eff = 0.70
+dark_count = 1e-3
+dephasing = 0.002
+N = 20
+min_mi_ratio = 0.50

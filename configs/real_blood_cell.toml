@@ -1,0 +1,8 @@
+name = "Tam Esit Toplam Hasarli 2D Hucre Goruntuleme Deneyi"
+profile_path = "configs/frontier_photonics_lab.toml"
+grid_size = 40
+target_total_damage = 1000.0
+input_pgm = "results/real_blood_cell.pgm"
+opt_tones = [0.08, 0.25, 0.65, 0.96]
+opt_weights = [0.15, 0.25, 0.35, 0.25]
+seeds = [42, 43, 44, 45, 46]
