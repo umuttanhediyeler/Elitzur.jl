@@ -7,7 +7,7 @@ using Test
 @testset "Phase 2: Metrology, Laser, Phase-Contrast & Classical Limit Collapse" begin
     hw_ideal = HardwareParams(0.0, 1.0, 0.0, 0.0)
     @test isapprox(coherent_laser_shadow_benchmark(hw_ideal, 0.0).bits_per_damage, 0.5, atol=1e-3)
-    @test isapprox(coherent_laser_interferometer_benchmark(hw_ideal, ObjectParams(0.0, 0.0)).bits_per_damage, 0.5, atol=1e-3)
+    @test isapprox(coherent_laser_interferometer_benchmark(hw_ideal, ObjectParams(0.0, 0.0)).bits_per_damage, 0.5976, atol=0.002)
     @test isapprox(fock_shadow_benchmark(hw_ideal, 0.0).bits_per_damage, 1.0, atol=1e-12)
 
     zeno_ideal = zeno_shadow_metrics(fill((π / 2) / 50, 50), hw_ideal, ObjectParams(0.0, 0.0))

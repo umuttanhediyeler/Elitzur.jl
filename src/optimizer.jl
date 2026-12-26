@@ -42,37 +42,19 @@ struct JointOptResult
     candidates::Vector{Tuple{Int, OptimizationResult}}
 end
 
-const THETA_MIN = 1e-5
-const THETA_MAX = π / 2
-
-@inline function sigmoid(u::Float64)
-    return u >= 0.0 ? 1.0 / (1.0 + exp(-u)) : exp(u) / (1.0 + exp(u))
-end
-
-@inline function inv_sigmoid(y::Float64)
-    yc = clamp(y, 1e-9, 1.0 - 1e-9)
-    return log(yc / (1.0 - yc))
-end
-
+# Exact simplex parametrization: sum(thetas) == pi/2, thetas > 0
 function u_to_thetas(u::Vector{Float64})
-    span = THETA_MAX - THETA_MIN
-    return [THETA_MIN + span * sigmoid(uk) for uk in u]
+    m = maximum(u)
+    w = [exp(clamp(uk - m, -30.0, 0.0)) for uk in u]
+    s = sum(w)
+    return [(π / 2) * (wk / s) for wk in w]
 end
 
 function thetas_to_u(thetas::AbstractVector{Float64})
-    span = THETA_MAX - THETA_MIN
-    return [inv_sigmoid((th - THETA_MIN) / span) for th in thetas]
-end
-
-function smooth_u_to_thetas(c::Vector{Float64}, N::Int)
-    base = (π / 2) / N
-    thetas = Vector{Float64}(undef, N)
-    for k in 1:N
-        x = N > 1 ? 2.0 * (k - 1) / (N - 1) - 1.0 : 0.0
-        val = c[1] + c[2] * x + c[3] * (x^2) + c[4] * (x^3) + c[5] * (x^4) + c[6] * (x^5)
-        thetas[k] = clamp(base * 2.5 * sigmoid(val), THETA_MIN, THETA_MAX)
-    end
-    return thetas
+    s = sum(thetas)
+    l = [log(max(th / s, 1e-12)) for th in thetas]
+    mu = sum(l) / length(l)
+    return [li - mu for li in l]
 end
 
 function simplex_c_to_thetas(c::Vector{Float64}, N::Int)
@@ -86,6 +68,8 @@ function simplex_c_to_thetas(c::Vector{Float64}, N::Int)
     s = sum(w)
     return [(π / 2) * (wk / s) for wk in w]
 end
+
+const smooth_u_to_thetas = simplex_c_to_thetas
 
 function fast_eval(thetas::AbstractVector{Float64}, hw::HardwareParams, obj::ObjectParams)
     res0 = run_zeno_protocol(thetas, hw, ObjectParams(1.0, 0.0); verify=false)
@@ -107,22 +91,34 @@ function fast_bpd(thetas::AbstractVector{Float64}, hw::HardwareParams, obj::Obje
     return bpd
 end
 
+function log_factorials(M::Int)
+    lf = zeros(Float64, M + 1)
+    for k in 1:M
+        lf[k + 1] = lf[k] + log(k)
+    end
+    return lf
+end
+
 function exact_multinomial_mmse(M::Int, tones::Vector{Float64}, fracs::Vector{Float64},
                                 probs_per_tone::Vector{NTuple{4, Float64}})
     nT = length(tones)
-    fact_M = factorial(M)
+    lf = log_factorials(M)
+    lfM = lf[M + 1]
+    logP = [(log(max(p[1], 1e-300)), log(max(p[2], 1e-300)),
+             log(max(p[3], 1e-300)), log(max(p[4], 1e-300))) for p in probs_per_tone]
     mse = 0.0
     for c1 in 0:M
-        f1 = factorial(c1)
+        lf1 = lf[c1 + 1]
         for c2 in 0:(M - c1)
-            f12 = f1 * factorial(c2)
+            lf12 = lf1 + lf[c2 + 1]
             for c3 in 0:(M - c1 - c2)
                 c4 = M - c1 - c2 - c3
-                coeff = fact_M / (f12 * factorial(c3) * factorial(c4))
+                log_coeff = lfM - (lf12 + lf[c3 + 1] + lf[c4 + 1])
                 denom = 0.0; num_T = 0.0; num_T2 = 0.0
                 for m in 1:nT
-                    p = probs_per_tone[m]
-                    lik = coeff * (p[1]^c1) * (p[2]^c2) * (p[3]^c3) * (p[4]^c4)
+                    lp = logP[m]
+                    ll = log_coeff + c1 * lp[1] + c2 * lp[2] + c3 * lp[3] + c4 * lp[4]
+                    lik = exp(ll)
                     w = fracs[m] * lik
                     denom += w
                     num_T += w * tones[m]
@@ -134,6 +130,19 @@ function exact_multinomial_mmse(M::Int, tones::Vector{Float64}, fracs::Vector{Fl
                 end
             end
         end
+    end
+    return mse
+end
+
+function asymptotic_bayes_mse(M_exact::Float64, thetas::AbstractVector{Float64}, hw::HardwareParams,
+                              tones::Vector{Float64}, fracs::Vector{Float64})
+    mu_T = sum(fracs[m] * tones[m] for m in eachindex(tones))
+    var_prior = max(sum(fracs[m] * (tones[m] - mu_T)^2 for m in eachindex(tones)), 1e-6)
+    inv_prior = 1.0 / var_prior
+    mse = 0.0
+    for m in eachindex(tones)
+        fi = zeno_fisher_metrics(thetas, hw, ObjectParams(tones[m], 0.0)).fisher_info
+        mse += fracs[m] / (M_exact * fi + inv_prior)
     end
     return mse
 end
@@ -151,12 +160,16 @@ function finite_M_expected_mse(thetas::AbstractVector{Float64}, hw::HardwarePara
     end
     avg_abs <= 1e-12 && return 1.0
 
-    M_exact = clamp(damage_per_pixel_avg / avg_abs, 1.0, 12.0)
+    # Unclamped M_exact matching reconstruct_zeno_image
+    M_exact = max(1.0, damage_per_pixel_avg / avg_abs)
+    if M_exact > 22.0
+        return asymptotic_bayes_mse(M_exact, thetas, hw, tones, fracs)
+    end
+
     M0 = floor(Int, M_exact)
     p_hi = M_exact - M0
-
     mse0 = exact_multinomial_mmse(M0, tones, fracs, probs_per_tone)
-    if p_hi > 1e-6 && M0 < 12
+    if p_hi > 1e-6
         mse1 = exact_multinomial_mmse(M0 + 1, tones, fracs, probs_per_tone)
         return (1.0 - p_hi) * mse0 + p_hi * mse1
     end
@@ -242,10 +255,12 @@ function optimize_zeno_angles(N::Int, hw::HardwareParams, obj::ObjectParams;
     best_conv = false
 
     if N <= 30
+        u_sym = [0.6 + 0.8 * abs(2.0 * (k - 1) / max(1, N - 1) - 1.0) for k in 1:N]
+        u_ramp = [0.5 + (k - 1) / max(1, N - 1) for k in 1:N]
         init_profiles = [
             textbook_thetas,
-            fill((π / 3) / N, N),
-            [clamp(((π / 2) / N) * (0.6 + 0.8 * abs(2.0 * (k - 1) / max(1, N - 1) - 1.0)), THETA_MIN, THETA_MAX) for k in 1:N]
+            (π / 2) .* (u_sym ./ sum(u_sym)),
+            (π / 2) .* (u_ramp ./ sum(u_ramp))
         ]
         obj_fn(u) = -fast_bpd(u_to_thetas(u), hw, obj, eff_min_mi)
         for prof in init_profiles
@@ -258,14 +273,14 @@ function optimize_zeno_angles(N::Int, hw::HardwareParams, obj::ObjectParams;
         end
     else
         init_cs = [
-            [inv_sigmoid(1.0 / 2.5), 0.0, 0.0, 0.0, 0.0, 0.0],
-            [inv_sigmoid(0.65 / 2.5), 0.0, 0.3, 0.0, 0.0, 0.0],
-            [inv_sigmoid(0.50 / 2.5), 0.1, 0.6, 0.0, 0.0, 0.0]
+            zeros(Float64, 5),
+            [0.0, 0.5, 0.0, 0.0, 0.0],
+            [0.3, 0.4, 0.0, 0.0, 0.0]
         ]
-        obj_fn_s(c) = -fast_bpd(smooth_u_to_thetas(c, N), hw, obj, eff_min_mi)
+        obj_fn_s(c) = -fast_bpd(simplex_c_to_thetas(c, N), hw, obj, eff_min_mi)
         for c0 in init_cs
             c_opt, _, conv = bfgs_minimize(obj_fn_s, c0; max_iter=80)
-            th_cand = smooth_u_to_thetas(c_opt, N)
+            th_cand = simplex_c_to_thetas(c_opt, N)
             bpd_cand, mi_cand, pabs_cand = fast_eval(th_cand, hw, obj)
             if mi_cand >= eff_min_mi - 1e-4 && pabs_cand >= 1e-7 && bpd_cand > best_bpd
                 best_bpd = bpd_cand; best_thetas = th_cand; best_conv = conv

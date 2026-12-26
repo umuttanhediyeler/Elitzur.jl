@@ -52,7 +52,7 @@ struct MultiSeedSummary
     elapsed_sec::Float64
 end
 
-function create_cell_phantom(sz::Int=40)
+function create_cell_phantom(sz::Int=48)
     img = ones(Float64, sz, sz)
     cy, cx = (sz + 1) / 2.0, (sz + 1) / 2.0
     R_outer = sz * 0.38; R_inner = sz * 0.32

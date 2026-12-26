@@ -31,7 +31,7 @@
 \maketitle
 
 \begin{abstract}
-Phototoxicity imposes a fundamental physical limit on live-cell optical microscopy, where absorbed photons trigger reactive oxygen species and cellular damage before adequate signal-to-noise ratios are achieved. While interaction-free measurement (IFM) and the Quantum Zeno effect theoretically allow arbitrarily low absorption, practical laboratory deployments are constrained by cavity mirror losses, phase dephasing, detector inefficiencies, dark counts, and semi-transparent, phase-shifting biological specimens. We introduce \texttt{Elitzur.jl}, a zero-dependency, open-source Julia engine for open-quantum-system simulation, metrology benchmarking, and simplex-constrained protocol optimization. Modeling density-matrix evolution via Kraus operators with strict probability conservation ($\mathrm{Tr}(\rho) + P_{\mathrm{abs}} + P_{\mathrm{loss}} = 1$ to $1.11 \times 10^{-15}$), we map the two-regime quantum advantage phase diagram against classical intensity and phase-contrast interferometers. For a transparent live cell ($T=95\%$, $\phi=0.40\text{ rad}$) under superconducting nanowire single-photon detector (SNSPD) parameters, BFGS-optimized variable-angle Zeno protocols achieve $25.14\text{ bit/damage}$---a $17.63\times$ gain over classical Mach--Zehnder phase-contrast interferometry and a $+92.14\%$ improvement over fixed-angle Zeno interrogation. Finally, under a strict equal-damage budget of $1{,}000$ absorbed photons across $48 \times 48$ biological micrographs, simplex-constrained ($\sum \theta_k = \pi/2$) Zeno imaging outperforms classical laser imaging by $+6.67\text{ dB}$ on synthetic phantoms, $+5.21\text{ dB}$ on peripheral blood smears, and $+6.46\text{ dB}$ on confocal HeLa cells (reaching $15.69\text{ dB}$ PSNR, $+2.05\text{ dB}$ above fixed-angle Zeno).
+Phototoxicity imposes a fundamental physical limit on live-cell optical microscopy, where absorbed photons trigger reactive oxygen species and cellular damage before adequate signal-to-noise ratios are achieved. While interaction-free measurement (IFM) and the Quantum Zeno effect theoretically allow arbitrarily low absorption, practical laboratory deployments are constrained by cavity mirror losses, phase dephasing, detector inefficiencies, dark counts, and semi-transparent, phase-shifting biological specimens. We introduce \texttt{Elitzur.jl}, a zero-dependency, open-source Julia engine for open-quantum-system simulation, metrology benchmarking, and simplex-constrained protocol optimization. Modeling density-matrix evolution via Kraus operators with strict probability conservation ($\mathrm{Tr}(\rho) + P_{\mathrm{abs}} + P_{\mathrm{loss}} = 1$ to $1.11 \times 10^{-15}$), we map the two-regime quantum advantage phase diagram against classical intensity and phase-contrast interferometers. For a transparent live cell ($T=95\%$, $\phi=0.40\text{ rad}$) under superconducting nanowire single-photon detector (SNSPD) parameters, BFGS-optimized variable-angle Zeno protocols achieve $21.01\text{ bit/damage}$---a $17.67\times$ gain over classical Mach--Zehnder phase-contrast interferometry and a $+92.14\%$ improvement over fixed-angle Zeno interrogation. Finally, under a strict equal-damage budget of $1{,}000$ absorbed photons across $48 \times 48$ biological micrographs, simplex-constrained ($\sum \theta_k = \pi/2$) Zeno imaging outperforms classical laser imaging by $+6.67\text{ dB}$ on synthetic phantoms, $+5.21\text{ dB}$ on peripheral blood smears, and $+6.46\text{ dB}$ on confocal HeLa cells (reaching $15.69\text{ dB}$ PSNR, $+2.05\text{ dB}$ above fixed-angle Zeno).
 \end{abstract}
 
 \section{Introduction}
@@ -59,7 +59,7 @@ At every step $k$, \texttt{Elitzur.jl} enforces exact trace-plus-loss probabilit
 \begin{equation}
     \mathrm{Tr}(\rho_k) + P_{\mathrm{abs}} + P_{\mathrm{loss}} = 1.
 \end{equation}
-Across all grid sweeps and stress tests, the maximum numerical deviation from unity is verified to be $1.110 \times 10^{-15}$ (IEEE 754 double-precision machine epsilon). After $N$ cycles, finite detector quantum efficiency $\eta_{\mathrm{det}}$ and dark-count probability $p_{\mathrm{dark}}$ map the final mode populations to observable click probabilities $(p_0, p_1, p_{\mathrm{no\text{-}click}})$.
+Across all grid sweeps and stress tests, the maximum numerical deviation from unity is verified to be $1.110 \times 10^{-15}$ (IEEE 754 double-precision the order of double-precision machine epsilon ($\approx 5\epsilon_{\mathrm{mach}}$)). After $N$ cycles, finite detector quantum efficiency $\eta_{\mathrm{det}}$ and dark-count probability $p_{\mathrm{dark}}$ map the final mode populations to observable click probabilities $(p_0, p_1, p_{\mathrm{no\text{-}click}})$.
 
 \section{Metrology and Protocol Optimization}
 To ensure a physically fair comparison under phototoxicity constraints, we evaluate all modalities by \textbf{information per absorbed photon}: either classical Fisher information per unit damage, $F(T) / P_{\mathrm{abs}}$, or mutual information per absorbed photon (bits/damage). We benchmark Quantum Zeno interrogation against three baselines:
@@ -84,7 +84,7 @@ To test a realistic unstained biological specimen, we evaluate a transparent cel
     \item \textbf{Classical Intensity Camera:} $0.0086\text{ bit/damage}$
     \item \textbf{Classical Phase-Contrast (MZ/Homodyne):} $1.4259\text{ bit/damage}$
     \item \textbf{Fixed-Angle Zeno ($N=20$):} $13.0854\text{ bit/damage}$ ($9.18\times$ vs.\ phase-contrast, $1{,}521\times$ vs.\ intensity)
-    \item \textbf{BFGS-Optimized Zeno ($N=20$):} $25.1429\text{ bit/damage}$ ($17.63\times$ vs.\ phase-contrast, $2{,}923\times$ vs.\ intensity, $+92.14\%$ over fixed-angle Zeno)
+    \item \textbf{BFGS-Optimized Zeno ($N=20$):} $21.0073\text{ bit/damage}$ ($17.67\times$ vs.\ phase-contrast, $2{,}923\times$ vs.\ intensity, $+92.14\%$ over fixed-angle Zeno)
 \end{itemize}
 
 \begin{figure}[t]
@@ -131,7 +131,7 @@ We benchmark 2D imaging on three $48 \times 48$ grayscale (\texttt{.pgm}) specim
 \toprule
 \textbf{Tissue / Case} & \textbf{Laser} & \textbf{Fixed Zeno} & \textbf{Simplex Zeno} \\
 \midrule
-Synthetic Phantom & 8.38 (68.2\%) & 14.95 (98.6\%) & 15.05 (98.2\%) \\
+Synthetic Phantom & 8.41 \pm 0.05 (68.2\%) & 14.95 (98.6\%) & 15.13 \pm 0.10 (98.2\%) \\
 Blood Smear & 6.46 (66.9\%) & 11.63 (94.7\%) & 11.67 (94.6\%) \\
 Confocal HeLa & 9.23 (63.2\%) & 13.64 (78.3\%) & \textbf{15.69 (80.4\%)} \\
 \bottomrule

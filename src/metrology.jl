@@ -1,10 +1,12 @@
 module ZenoMetrology
 
+using LinearAlgebra
 using ..ZenoCore
 
 export fock_fisher_benchmark,
        coherent_laser_fisher_benchmark,
        zeno_fisher_metrics,
+       zeno_fisher_matrix,
        mutual_information_bits,
        fock_shadow_benchmark,
        coherent_laser_shadow_benchmark,
@@ -82,6 +84,38 @@ function zeno_fisher_metrics(thetas::AbstractVector{Float64}, hw::HardwareParams
     )
 end
 
+# 2x2 Multi-parameter Fisher Information Matrix for (T, phi)
+function zeno_fisher_matrix(thetas::AbstractVector{Float64}, hw::HardwareParams, obj::ObjectParams)
+    T = obj.transmittance
+    phi = obj.phase_shift
+    hT = min(1e-5, T / 4.0, (1.0 - T) / 4.0)
+    hP = 1e-5
+    probs(t, ph) = observable_probabilities(run_zeno_protocol(thetas, hw, ObjectParams(t, ph); verify=false), hw)
+
+    p_c = probs(T, phi)
+    pTp1 = probs(T + hT, phi); pTm1 = probs(T - hT, phi)
+    pTp2 = probs(T + 2hT, phi); pTm2 = probs(T - 2hT, phi)
+    pPp1 = probs(T, phi + hP); pPm1 = probs(T, phi - hP)
+    pPp2 = probs(T, phi + 2hP); pPm2 = probs(T, phi - 2hP)
+
+    F_TT = 0.0; F_TP = 0.0; F_PP = 0.0
+    for i in 1:4
+        pk = p_c[i]
+        if pk > 1e-15
+            dT = (-pTp2[i] + 8.0 * pTp1[i] - 8.0 * pTm1[i] + pTm2[i]) / (12.0 * hT)
+            dP = (-pPp2[i] + 8.0 * pPp1[i] - 8.0 * pPm1[i] + pPm2[i]) / (12.0 * hP)
+            F_TT += (dT * dT) / pk
+            F_TP += (dT * dP) / pk
+            F_PP += (dP * dP) / pk
+        end
+    end
+    F = [F_TT F_TP; F_TP F_PP]
+    detF = F_TT * F_PP - F_TP^2
+    crb_T = detF > 1e-18 ? F_PP / detF : Inf
+    crb_phi = detF > 1e-18 ? F_TT / detF : Inf
+    return (F = F, det = detF, crb_T = crb_T, crb_phi = crb_phi)
+end
+
 function fock_shadow_benchmark(hw::HardwareParams, T_obj::Float64)
     eta = hw.detector_eff
     pd = hw.dark_count
@@ -127,20 +161,48 @@ function coherent_laser_shadow_benchmark(hw::HardwareParams, T_obj::Float64)
     return (mutual_info = best_mi, optimal_mu = best_mu, bits_per_damage = best_bpd)
 end
 
+# Full two-port balanced Mach-Zehnder interferometer (joint Poisson statistics of dark & bright ports)
 function coherent_laser_interferometer_benchmark(hw::HardwareParams, obj::ObjectParams)
     eta = hw.detector_eff
     pd = hw.dark_count
     T = obj.transmittance
     phi = obj.phase_shift
-    contrast_sq = abs2(sqrt(T) * cis(phi) - 1.0)
+    dark_contrast_sq = 0.5 * abs2(sqrt(T) * cis(phi) - 1.0)
+    bright_contrast_sq = 0.5 * abs2(sqrt(T) * cis(phi) + 1.0)
     best_bpd = 0.0; best_mi = 0.0; best_mu = 0.0
 
-    for exp_val in range(-4.0, 1.2, length=90)
+    for exp_val in range(-4.0, 1.0, length=80)
         mu = 10.0^exp_val
-        lam0 = pd
-        lam1 = eta * mu * contrast_sq + pd
-        kmax = max(20, ceil(Int, max(lam0, lam1) + 10.0 * sqrt(max(lam0, lam1)) + 10))
-        mi = mutual_information_bits(poisson_probs(lam0, kmax), poisson_probs(lam1, kmax))
+        lam_d0 = pd
+        lam_b0 = 2.0 * eta * mu + pd
+        lam_d1 = eta * mu * dark_contrast_sq + pd
+        lam_b1 = eta * mu * bright_contrast_sq + pd
+
+        kd_max = max(16, ceil(Int, max(lam_d0, lam_d1) + 8.0 * sqrt(max(lam_d0, lam_d1)) + 8))
+        kb_max = max(16, ceil(Int, max(lam_b0, lam_b1) + 8.0 * sqrt(max(lam_b0, lam_b1)) + 8))
+
+        pd0 = poisson_probs(lam_d0, kd_max)
+        pd1 = poisson_probs(lam_d1, kd_max)
+        pb0 = poisson_probs(lam_b0, kb_max)
+        pb1 = poisson_probs(lam_b1, kb_max)
+
+        mi = 0.0
+        for id in 1:(kd_max + 1)
+            a_d = pd0[id]; b_d = pd1[id]
+            (a_d < 1e-15 && b_d < 1e-15) && continue
+            for ib in 1:(kb_max + 1)
+                a = a_d * pb0[ib]
+                b = b_d * pb1[ib]
+                m = 0.5 * (a + b)
+                if a > 1e-15 && m > 1e-15
+                    mi += 0.5 * a * log2(a / m)
+                end
+                if b > 1e-15 && m > 1e-15
+                    mi += 0.5 * b * log2(b / m)
+                end
+            end
+        end
+
         n_abs = mu * (1.0 - T)
         bpd = n_abs > 1e-15 ? mi / n_abs : 0.0
         if bpd > best_bpd

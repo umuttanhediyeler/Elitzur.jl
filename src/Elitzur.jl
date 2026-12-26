@@ -16,7 +16,7 @@ using .ZenoReporting
 
 export ZenoCore, ZenoMetrology, ZenoOptimizer, ZenoPhaseDiagram, ZenoImaging2D, ZenoReporting,
        HardwareParams, ObjectParams, SimulationResult, run_zeno_protocol, observable_probabilities,
-       fock_fisher_benchmark, coherent_laser_fisher_benchmark, zeno_fisher_metrics,
+       fock_fisher_benchmark, coherent_laser_fisher_benchmark, zeno_fisher_metrics, zeno_fisher_matrix,
        mutual_information_bits, fock_shadow_benchmark, coherent_laser_shadow_benchmark,
        coherent_laser_interferometer_benchmark, zeno_shadow_metrics,
        OptimizationResult, MultiToneOptResult, JointOptResult,
