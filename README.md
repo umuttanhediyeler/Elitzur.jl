@@ -18,7 +18,7 @@ Pure-Julia **Quantum Zeno & Interaction-Free Imaging** simulation and protocol o
 
 | Tissue / Case Study | Classical Laser | Fixed-Angle Zeno | Simplex Opt. Zeno (π/2) | Zeno Gain (PSNR) |
 | :--- | :---: | :---: | :---: | :---: |
-| **Synthetic Cell Phantom** | 8.41 ± 0.05 dB (68.2%) | 14.95 dB (98.6%) | 15.13 ± 0.10 dB (98.2%) | **+6.67 dB** |
+| **Synthetic Cell Phantom** | 8.41 ± 0.05 dB (68.2%) | 14.95 dB (98.6%) | 15.13 ± 0.10 dB (98.2%) | **+6.72 dB** |
 | **Peripheral Blood Smear** | 6.46 dB (66.9%) | 11.63 dB (94.7%) | 11.67 dB (94.6%) | **+5.21 dB** |
 | **Confocal HeLa Cells** | 9.23 dB (63.2%) | 13.64 dB (78.3%) | **15.69 dB (80.4%)** | **+6.46 dB** |
 
