@@ -262,8 +262,8 @@ function run_2d_imaging_experiment(config_path::String; seed_override::Union{Not
 
     return ImagingExperimentResult(
         gt, laser_img, tb_img, opt_img,
-        compute_metrics("Klasik Lazer Kamera", gt, laser_img, mu_laser, laser_abs),
-        compute_metrics("Sabit Acili Zeno", gt, tb_img, M_tb_exact, tb_abs),
+        compute_metrics("Classical Laser Camera", gt, laser_img, mu_laser, laser_abs),
+        compute_metrics("Fixed-Angle Zeno", gt, tb_img, M_tb_exact, tb_abs),
         compute_metrics("Simplex Opt. Zeno", gt, opt_img, M_opt_exact, opt_abs),
         target_dmg, mt_opt.mse_improvement_pct, time() - t0
     )
@@ -298,16 +298,16 @@ function save_comparison_svg(res::ImagingExperimentResult, out_path::String)
     q = Char(34)
 
     panels = [
-        ("1. Gercek Hucre (PGM Girdi)", res.ground_truth, "Referans Doku (T: 0.08 - 1.00)", "Sifir Gurultu"),
-        ("2. Klasik Lazer Kamera", res.laser_img,
-         @sprintf("PSNR: %.2f dB | Dogruluk: %.1f%%", res.laser_metrics.psnr_db, res.laser_metrics.binary_accuracy_pct),
-         @sprintf("Toplam Hasar: %.1f foton", res.laser_metrics.total_absorbed_photons)),
-        ("3. Sabit Acili Zeno", res.textbook_img,
-         @sprintf("PSNR: %.2f dB | Dogruluk: %.1f%%", res.textbook_metrics.psnr_db, res.textbook_metrics.binary_accuracy_pct),
-         @sprintf("Toplam Hasar: %.1f foton", res.textbook_metrics.total_absorbed_photons)),
+        ("1. Ground Truth (PGM Input)", res.ground_truth, "Reference Tissue (T: 0.08 - 1.00)", "Zero Noise"),
+        ("2. Classical Laser Camera", res.laser_img,
+         @sprintf("PSNR: %.2f dB | Accuracy: %.1f%%", res.laser_metrics.psnr_db, res.laser_metrics.binary_accuracy_pct),
+         @sprintf("Total Damage: %.1f photons", res.laser_metrics.total_absorbed_photons)),
+        ("3. Fixed-Angle Zeno", res.textbook_img,
+         @sprintf("PSNR: %.2f dB | Accuracy: %.1f%%", res.textbook_metrics.psnr_db, res.textbook_metrics.binary_accuracy_pct),
+         @sprintf("Total Damage: %.1f photons", res.textbook_metrics.total_absorbed_photons)),
         ("4. Simplex Opt. Zeno (pi/2)", res.opt_img,
-         @sprintf("PSNR: %.2f dB | Dogruluk: %.1f%%", res.opt_metrics.psnr_db, res.opt_metrics.binary_accuracy_pct),
-         @sprintf("Toplam Hasar: %.1f foton", res.opt_metrics.total_absorbed_photons))
+         @sprintf("PSNR: %.2f dB | Accuracy: %.1f%%", res.opt_metrics.psnr_db, res.opt_metrics.binary_accuracy_pct),
+         @sprintf("Total Damage: %.1f photons", res.opt_metrics.total_absorbed_photons))
     ]
 
     open(out_path, "w") do io
@@ -315,7 +315,7 @@ function save_comparison_svg(res::ImagingExperimentResult, out_path::String)
         ns = "http:" * "//www.w3.org/2000/svg"
         println(io, "<svg xmlns=$(q)$ns$(q) width=$(q)$total_w$(q) height=$(q)$total_h$(q) viewBox=$(q)0 0 $total_w $total_h$(q)>")
         println(io, "<rect width=$(q)100%$(q) height=$(q)100%$(q) fill=$(q)#0b0b0c$(q)/>")
-        println(io, "<text x=$(q)$margin_x$(q) y=$(q)34$(q) fill=$(q)#f5f5f7$(q) font-family=$(q)sans-serif$(q) font-size=$(q)18$(q) font-weight=$(q)700$(q)>Elitzur.jl - Tam Esit Toplam Hasar (1000 Foton, Simplex pi/2) 2D Goruntuleme</text>")
+        println(io, "<text x=$(q)$margin_x$(q) y=$(q)34$(q) fill=$(q)#f5f5f7$(q) font-family=$(q)sans-serif$(q) font-size=$(q)18$(q) font-weight=$(q)700$(q)>Elitzur.jl - Equal-Damage (1000 Photons, Simplex pi/2) 2D Imaging</text>")
         for (idx, (title, img, line1, line2)) in enumerate(panels)
             x0 = margin_x + (idx - 1) * (panel_w + gap); y0 = margin_y
             println(io, "<text x=$(q)$x0$(q) y=$(q)$(y0 - 12)$(q) fill=$(q)#e5e5ea$(q) font-family=$(q)sans-serif$(q) font-size=$(q)13$(q) font-weight=$(q)600$(q)>$title</text>")

@@ -199,7 +199,7 @@ function save_phase_diagram_svg(report::PhaseDiagramReport, out_path::String)
         println(io, "<?xml version=$(q)1.0$(q) encoding=$(q)UTF-8$(q)?>")
         println(io, "<svg xmlns=$(q)$ns$(q) width=$(q)$total_w$(q) height=$(q)$total_h$(q) viewBox=$(q)0 0 $total_w $total_h$(q)>")
         println(io, "<rect width=$(q)100%$(q) height=$(q)100%$(q) fill=$(q)#0b0b0c$(q)/>")
-        println(io, "<text x=$(q)$left_m$(q) y=$(q)34$(q) fill=$(q)#f5f5f7$(q) font-family=$(q)sans-serif$(q) font-size=$(q)17$(q) font-weight=$(q)700$(q)>Elitzur.jl - Kuantum Avantaji Faz Diyagrami (Zeno &gt;=1x vs Klasik &lt;1x)</text>")
+        println(io, "<text x=$(q)$left_m$(q) y=$(q)34$(q) fill=$(q)#f5f5f7$(q) font-family=$(q)sans-serif$(q) font-size=$(q)17$(q) font-weight=$(q)700$(q)>Elitzur.jl - Quantum Advantage Phase Diagram (Zeno &gt;=1x vs Classical &lt;1x)</text>")
         sub = @sprintf("N = %d | Dephasing = %.4f | Zeno Kazandi: %.1f%% | Max Fizik Sapmasi = %.2e",
                        report.N, report.dephasing, report.zeno_win_pct, report.max_trace_error)
         println(io, "<text x=$(q)$left_m$(q) y=$(q)54$(q) fill=$(q)#a1a1a6$(q) font-family=$(q)sans-serif$(q) font-size=$(q)12$(q)>$sub</text>")
@@ -242,10 +242,10 @@ function save_phase_diagram_svg(report::PhaseDiagramReport, out_path::String)
         cls_y = top_m + zeno_h + 18
         cls_h = grid_h - zeno_h - 18
         println(io, "<rect x=$(q)$lx$(q) y=$(q)$cls_y$(q) width=$(q)$legend_w$(q) height=$(q)$cls_h$(q) rx=$(q)3$(q) fill=$(q)rgb(120,34,44)$(q) stroke=$(q)#3a3a3c$(q) stroke-width=$(q)1$(q)/>")
-        println(io, "<text x=$(q)$(lx + legend_w + 8)$(q) y=$(q)$(cls_y + div(cls_h, 2) + 4)$(q) fill=$(q)#f28b82$(q) font-family=$(q)sans-serif$(q) font-size=$(q)11$(q) font-weight=$(q)600$(q)>&lt;1.0x (Klasik)</text>")
+        println(io, "<text x=$(q)$(lx + legend_w + 8)$(q) y=$(q)$(cls_y + div(cls_h, 2) + 4)$(q) fill=$(q)#f28b82$(q) font-family=$(q)sans-serif$(q) font-size=$(q)11$(q) font-weight=$(q)600$(q)>&lt;1.0x (Classical)</text>")
 
         axis_x = left_m + div(grid_w, 2)
-        println(io, "<text x=$(q)$axis_x$(q) y=$(q)$(top_m + grid_h + 38)$(q) text-anchor=$(q)middle$(q) fill=$(q)#a1a1a6$(q) font-family=$(q)sans-serif$(q) font-size=$(q)12$(q)>Tur Basina Ayna Kaybi (gamma)</text>")
+        println(io, "<text x=$(q)$axis_x$(q) y=$(q)$(top_m + grid_h + 38)$(q) text-anchor=$(q)middle$(q) fill=$(q)#a1a1a6$(q) font-family=$(q)sans-serif$(q) font-size=$(q)12$(q)>Mirror Loss per Round-Trip (gamma)</text>")
         axis_y = top_m + div(grid_h, 2)
         println(io, "<text x=$(q)24$(q) y=$(q)$axis_y$(q) text-anchor=$(q)middle$(q) fill=$(q)#a1a1a6$(q) font-family=$(q)sans-serif$(q) font-size=$(q)12$(q) transform=$(q)rotate(-90 24 $axis_y)$(q)>Doku Gecirgenligi (T)</text>")
         println(io, "</svg>")

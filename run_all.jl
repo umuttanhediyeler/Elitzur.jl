@@ -1,5 +1,5 @@
 println("==================================================================")
-println("  Elitzur.jl v1.0.0 - Tam Bilimsel Dogrulama ve Deney Paketi")
+println("  Elitzur.jl v1.0.0 - Full Scientific Validation & Experiment Suite")
 println("==================================================================")
 
 include(joinpath(@__DIR__, "src", "Elitzur.jl"))
@@ -12,13 +12,13 @@ for script in [
     "test/phase4b_imaging.jl",
     "test/phase5_full_suite.jl"
 ]
-    println("\n>>> Calistiriliyor: $script")
+    println("\n>>> Running: $script")
     include(joinpath(@__DIR__, script))
 end
 
 println("\n==================================================================")
-println("  TUM ASAMALAR SIFIR UYARI VE SIFIR HATA ILE TAMAMLANDI!")
-println("  Ciktilar (results/):")
+println("  ALL PHASES COMPLETED WITH ZERO WARNINGS AND ZERO ERRORS!")
+println("  Outputs (results/):")
 println("   - phase_diagram.csv & phase_diagram_heatmap.svg")
 println("   - 2d_imaging_comparison.svg & cell_phantom.pgm")
 println("   - protocol_recipe.json")

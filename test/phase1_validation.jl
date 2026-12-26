@@ -4,7 +4,7 @@ end
 using .Elitzur
 using Test
 
-@testset "Asama 1: Analitik Fizik Dogrulamasi" begin
+@testset "Phase 1: Analytical Physics Validation" begin
     N = 50; thetas = fill((π / 2) / N, N); ideal_hw = HardwareParams(0.0)
     res_empty = run_zeno_protocol(thetas, ideal_hw, ObjectParams(1.0, 0.0))
     @test isapprox(res_empty.p_det1, 1.0, atol=1e-12)

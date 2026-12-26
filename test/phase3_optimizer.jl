@@ -6,7 +6,7 @@ using Test
 
 hw_real = HardwareParams(0.005, 0.90, 1e-4)
 
-@testset "Asama 3: Matematiksel Optimizasyon ve Zirve Dongu Dogrulamasi" begin
+@testset "Phase 3: Mathematical Optimization & Peak Cycle Validation" begin
     for T_val in (0.0, 0.40)
         obj = ObjectParams(T_val, 0.0)
         tb = zeno_shadow_metrics(fill((π / 2) / 10, 10), hw_real, obj)

@@ -1,4 +1,4 @@
-name = "Tam Esit Toplam Hasarli 2D Hucre Goruntuleme Deneyi"
+name = "Equal-Damage 2D Cell Imaging Experiment"
 profile_path = "configs/frontier_photonics_lab.toml"
 grid_size = 40
 target_total_damage = 1000.0

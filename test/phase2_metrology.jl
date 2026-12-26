@@ -4,7 +4,7 @@ end
 using .Elitzur
 using Test
 
-@testset "Asama 2: Metroloji, Lazer, Faz-Kontrast ve Klasik Sinir Cokusu" begin
+@testset "Phase 2: Metrology, Laser, Phase-Contrast & Classical Limit Collapse" begin
     hw_ideal = HardwareParams(0.0, 1.0, 0.0, 0.0)
     @test isapprox(coherent_laser_shadow_benchmark(hw_ideal, 0.0).bits_per_damage, 0.5, atol=1e-3)
     @test isapprox(coherent_laser_interferometer_benchmark(hw_ideal, ObjectParams(0.0, 0.0)).bits_per_damage, 0.5, atol=1e-3)
@@ -18,7 +18,7 @@ using Test
     @test isapprox(zeno_shadow_metrics([π / 2], hw_ideal, ObjectParams(0.25, 0.0)).adv_vs_fock, 1.0, atol=1e-12)
 
     # Klasik sinir 2: Tam faz bozulmasi (dephasing = 1.0) altinda Zeno rejimi coker
-    # (Evrensel klasik tek-foton tavani <= 1.0 bit/hasar ve Fisher <= tek-Fock siniri)
+    # (Evrensel klasik tek-foton tavani <= 1.0 bit/damage ve Fisher <= tek-Fock siniri)
     hw_incoh = HardwareParams(0.0, 1.0, 0.0, 1.0)
     for N in (5, 20, 50)
         th = fill((π / 2) / N, N)

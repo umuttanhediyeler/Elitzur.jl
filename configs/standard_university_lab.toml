@@ -1,4 +1,4 @@
-name = "Standart Universite Laboratuvari (SPAD)"
+name = "Standard University Lab (SPAD)"
 mirror_loss = 0.01
 detector_eff = 0.70
 dark_count = 1e-3

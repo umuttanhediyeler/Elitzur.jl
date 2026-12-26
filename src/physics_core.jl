@@ -38,7 +38,7 @@ function check_physical_invariants(rho::Matrix{ComplexF64}, p_abs::Float64, p_lo
 
     herm_err = norm(rho - adjoint(rho))
     if herm_err > tol
-        error("Fizik yasasi ihlali: Yogunluk matrisi Hermisyen degil (hata = $herm_err)")
+        error("Fizik yasasi ihlali: Intensity matrisi Hermisyen degil (hata = $herm_err)")
     end
 
     min_eig = minimum(eigvals(Hermitian(rho)))

@@ -1,5 +1,5 @@
 {
-  "profile_name": "Ileri Duzey Fotonik Laboratuvari (SNSPD)",
+  "profile_name": "Frontier Photonics Lab (SNSPD)",
   "hardware": {
     "mirror_loss": 0.002000,
     "detector_eff": 0.930000,

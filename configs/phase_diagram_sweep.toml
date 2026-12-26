@@ -1,4 +1,4 @@
-name = "Kuantum Avantaji Faz Diyagrami Taramasi (Kirilma Siniri Dahil)"
+name = "Quantum Advantage Phase Diagram Sweep (Including Breakdown Boundary)"
 detector_eff = 0.90
 dark_count = 1e-3
 dephasing = 0.002

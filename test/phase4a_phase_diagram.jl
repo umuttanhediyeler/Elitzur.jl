@@ -17,7 +17,7 @@ profile_paths = [
 ]
 lab_rows = compare_lab_profiles(profile_paths, [0.0, 0.40], joinpath(root, "results", "lab_profiles_comparison.csv"))
 
-@testset "Asama 4A: Iki Bolgeli Faz Diyagrami (Zeno >=1x vs Klasik <1x) ve SVG" begin
+@testset "Phase 4A: Two-Regime Phase Diagram (Zeno >=1x vs Classical <1x) & SVG" begin
     @test report.max_trace_error < 1e-12
     @test all(c -> c.opt_bpd >= c.textbook_bpd - 1e-9, report.grid)
     @test all(c -> c.opt_p_abs >= 1e-7, report.grid)
@@ -29,9 +29,9 @@ lab_rows = compare_lab_profiles(profile_paths, [0.0, 0.40], joinpath(root, "resu
     @test isfile(joinpath(root, "results", "lab_profiles_comparison.csv"))
 end
 
-println("\n=== ASAMA 4A: IKI BOLGELI FAZ DIYAGRAMI (Dephasing = $(report.dephasing), N = $(report.N)) ===")
-@printf("Cekirdek: %d | Sure: %.2f s | Max Sapma: %.3e | Anomali: %d/%d\n",
+println("\n=== PHASE 4A: TWO-REGIME PHASE DIAGRAM (Dephasing = $(report.dephasing), N = $(report.N)) ===")
+@printf("Threads: %d | Time: %.2f s | Max Deviation: %.3e | Anomaly: %d/%d\n",
         report.threads_used, report.elapsed_sec, report.max_trace_error,
         report.anomalies_detected, report.anomalies_healed)
-@printf("Zeno Kazandi (>=1x): %.1f%% | Klasik Kazandi (<1x): %.1f%%\n",
+@printf("Zeno Wins (>=1x): %.1f%% | Classical Wins (<1x): %.1f%%\n",
         report.zeno_win_pct, 100.0 - report.zeno_win_pct)

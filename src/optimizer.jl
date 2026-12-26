@@ -275,7 +275,7 @@ function optimize_zeno_angles(N::Int, hw::HardwareParams, obj::ObjectParams;
 
     res_verify = run_zeno_protocol(best_thetas, hw, obj; verify=true)
     obs_probs = observable_probabilities(res_verify, hw)
-    abs(sum(obs_probs) - 1.0) > 1e-12 && error("Dedektor olasilik toplami 1 den sapti!")
+    abs(sum(obs_probs) - 1.0) > 1e-12 && error("Detector probabilities deviated from 1!")
 
     final_m = zeno_shadow_metrics(best_thetas, hw, obj)
     gain_pct = 100.0 * (final_m.bits_per_damage / textbook_m.bits_per_damage - 1.0)

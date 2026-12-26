@@ -103,7 +103,7 @@ function save_fisher_info_csv(rows, out_path::String)
     end
 end
 
-function save_fisher_info_svg(rows, out_path::String; title::String="Sogurulan Foton Basina Fisher Bilgisi (N Dongu Tarama)")
+function save_fisher_info_svg(rows, out_path::String; title::String="Fisher Information per Absorbed Photon (N-Cycle Sweep)")
     w = 820; h = 440
     left_m = 82; right_m = 40; top_m = 72; bot_m = 68
     plot_w = w - left_m - right_m
@@ -128,7 +128,7 @@ function save_fisher_info_svg(rows, out_path::String; title::String="Sogurulan F
         println(io, "<svg xmlns=$(q)$ns$(q) width=$(q)$w$(q) height=$(q)$h$(q) viewBox=$(q)0 0 $w $h$(q)>")
         println(io, "<rect width=$(q)100%$(q) height=$(q)100%$(q) fill=$(q)#0b0b0c$(q)/>")
         println(io, "<text x=$(q)$left_m$(q) y=$(q)34$(q) fill=$(q)#f5f5f7$(q) font-family=$(q)sans-serif$(q) font-size=$(q)17$(q) font-weight=$(q)700$(q)>Elitzur.jl - $title</text>")
-        sub = @sprintf("Zirve: N = %d -> %.2f Fisher/Hasar (%.1fx Klasik Lazer)", pk.N, pk.zeno_fpd, pk.adv_vs_laser)
+        sub = @sprintf("Peak: N = %d -> %.2f Fisher/Damage (%.1fx Classical Laser)", pk.N, pk.zeno_fpd, pk.adv_vs_laser)
         println(io, "<text x=$(q)$left_m$(q) y=$(q)54$(q) fill=$(q)#a1a1a6$(q) font-family=$(q)sans-serif$(q) font-size=$(q)12$(q)>$sub</text>")
 
         for k in 0:4
@@ -164,11 +164,11 @@ function save_fisher_info_svg(rows, out_path::String; title::String="Sogurulan F
         println(io, "<line x1=$(q)$(lx+12)$(q) y1=$(q)$(ly+39)$(q) x2=$(q)$(lx+36)$(q) y2=$(q)$(ly+39)$(q) stroke=$(q)#64d2ff$(q) stroke-width=$(q)1.5$(q) stroke-dasharray=$(q)6,4$(q)/>")
         println(io, "<text x=$(q)$(lx+44)$(q) y=$(q)$(ly+43)$(q) fill=$(q)#d1d1d6$(q) font-family=$(q)sans-serif$(q) font-size=$(q)11$(q)>Tek Fock Siniri ($(@sprintf("%.2f", fock_y_val)))</text>")
         println(io, "<line x1=$(q)$(lx+12)$(q) y1=$(q)$(ly+60)$(q) x2=$(q)$(lx+36)$(q) y2=$(q)$(ly+60)$(q) stroke=$(q)#ff6961$(q) stroke-width=$(q)1.5$(q) stroke-dasharray=$(q)4,4$(q)/>")
-        println(io, "<text x=$(q)$(lx+44)$(q) y=$(q)$(ly+64)$(q) fill=$(q)#d1d1d6$(q) font-family=$(q)sans-serif$(q) font-size=$(q)11$(q)>Klasik Lazer ($(@sprintf("%.2f", laser_y_val)))</text>")
+        println(io, "<text x=$(q)$(lx+44)$(q) y=$(q)$(ly+64)$(q) fill=$(q)#d1d1d6$(q) font-family=$(q)sans-serif$(q) font-size=$(q)11$(q)>Classical Laser ($(@sprintf("%.2f", laser_y_val)))</text>")
 
         println(io, "<text x=$(q)$(left_m + div(plot_w, 2))$(q) y=$(q)$(h - 18)$(q) text-anchor=$(q)middle$(q) fill=$(q)#a1a1a6$(q) font-family=$(q)sans-serif$(q) font-size=$(q)12$(q)>Zeno Dongu Sayisi (N)</text>")
         ay = top_m + div(plot_h, 2)
-        println(io, "<text x=$(q)22$(q) y=$(q)$ay$(q) text-anchor=$(q)middle$(q) fill=$(q)#a1a1a6$(q) font-family=$(q)sans-serif$(q) font-size=$(q)12$(q) transform=$(q)rotate(-90 22 $ay)$(q)>Fisher Bilgisi / Sogurulan Foton</text>")
+        println(io, "<text x=$(q)22$(q) y=$(q)$ay$(q) text-anchor=$(q)middle$(q) fill=$(q)#a1a1a6$(q) font-family=$(q)sans-serif$(q) font-size=$(q)12$(q) transform=$(q)rotate(-90 22 $ay)$(q)>Fisher Information / Absorbed Photon</text>")
         println(io, "</svg>")
     end
 end

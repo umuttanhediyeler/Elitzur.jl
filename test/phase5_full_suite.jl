@@ -33,7 +33,7 @@ fisher_svg_path = joinpath(root, "results", "fisher_info_per_damage.svg")
 save_fisher_info_csv(fisher_rows, fisher_csv_path)
 save_fisher_info_svg(fisher_rows, fisher_svg_path)
 
-@testset "Asama 5: Faz-Kontrast, Ic Zirve N*, Recete JSON, Fisher SVG, Stres Testi ve PGM" begin
+@testset "Phase 5: Phase-Contrast, Interior Peak N*, Recipe JSON, Fisher SVG, Stress Test & PGM" begin
     @test isfile(joinpath(root, "results", "dephasing_sweep.csv"))
     @test isfile(recipe_json_path)
     @test isfile(fisher_csv_path)
@@ -90,29 +90,29 @@ save_fisher_info_svg(fisher_rows, fisher_svg_path)
     rm(tmp_pgm; force=true)
 end
 
-println("\n=== 1. SEFFAF CANLI HUCRE (T=95%, phi=0.40 rad, SNSPD) - ADIL FAZ-KONTRAST KIYASI ===")
+println("\n=== 1. TRANSPARENT LIVE CELL (T=95%, phi=0.40 rad, SNSPD) - FAIR PHASE-CONTRAST COMPARISON ===")
 phase_obj = ObjectParams(0.95, 0.40)
 tb_p = zeno_shadow_metrics(fill((π / 2) / 20, 20), hw_snspd, phase_obj)
 opt_p = optimize_zeno_angles(20, hw_snspd, phase_obj; min_mi_ratio=0.50)
 m_opt_p = zeno_shadow_metrics(opt_p.thetas, hw_snspd, phase_obj)
-@printf("Klasik Lazer (Yogunluk Kamerasi)     : %.4f bit/hasar\n", tb_p.laser_bpd)
-@printf("Klasik Faz-Kontrast Lazer (MZ/Homo.) : %.4f bit/hasar\n", tb_p.laser_mz_bpd)
-@printf("Sabit Acili Zeno (N=20)              : %.4f bit/hasar (%.2fx Faz-Kontrast | %.0fx Yogunluk)\n",
+@printf("Classical Laser (Intensity Camera)     : %.4f bit/damage\n", tb_p.laser_bpd)
+@printf("Classical Phase-Contrast Laser (MZ/Homo.) : %.4f bit/damage\n", tb_p.laser_mz_bpd)
+@printf("Fixed-Angle Zeno (N=20)              : %.4f bit/damage (%.2fx Phase-Contrast | %.0fx Intensity)\n",
         tb_p.bits_per_damage, tb_p.adv_vs_laser_mz, tb_p.adv_vs_laser)
-@printf("Optimize Zeno (BFGS, N=20)           : %.4f bit/hasar (%.2fx Faz-Kontrast | %.0fx Yogunluk | %+.2f%%)\n",
+@printf("Optimized Zeno (BFGS, N=20)           : %.4f bit/damage (%.2fx Phase-Contrast | %.0fx Intensity | %+.2f%%)\n",
         m_opt_p.bits_per_damage, m_opt_p.adv_vs_laser_mz, m_opt_p.adv_vs_laser, opt_p.gain_vs_textbook_pct)
 
 println("\n=== 2. ORTAK (N*, theta*) GERCEK IC ZIRVE SECIMI (N in [$(first(N_cands))..$(last(N_cands))], T=25%) ===")
-@printf("%-42s | %-5s | %-10s | %-9s | %-9s\n", "Laboratuvar Profili", "N*", "Opt B/H", "Hasar(%)", "vs Lazer")
+@printf("%-42s | %-5s | %-10s | %-9s | %-9s\n", "Lab Profile", "N*", "Opt B/H", "Damage(%)", "vs Laser")
 println("-"^86)
-for (lbl, jr) in (("Ileri Duzey Fotonik Laboratuvari (SNSPD)", j_snspd),
-                  ("Standart Universite Laboratuvari (SPAD)", j_spad))
+for (lbl, jr) in (("Frontier Photonics Lab (SNSPD)", j_snspd),
+                  ("Standard University Lab (SPAD)", j_spad))
     r = jr.best_result
     @printf("%-42s | %-5d | %-10.4f | %-9.2f | %7.2fx\n",
             lbl, jr.best_N, r.bits_per_damage, 100 * r.p_absorbed, r.adv_vs_laser)
 end
 
-println("\n=== 3. OPTIMUM PROTOKOL RECETESI (SNSPD, N=20, T=25% -> results/protocol_recipe.json) ===")
+println("\n=== 3. OPTIMAL PROTOCOL RECIPE (SNSPD, N=20, T=25% -> results/protocol_recipe.json) ===")
 @printf("%-6s | %-12s | %-12s | %-14s\n", "Dongu", "Aci (deg)", "Aci (rad)", "Kumulatif (deg)")
 println("-"^52)
 let cum_deg = 0.0
