@@ -10,6 +10,7 @@ authors:
   - family-names: "Güney"
     given-names: "Umut"
     affiliation: "Istanbul University"
+    orcid: "https://orcid.org/0009-0003-6530-0784"
 preferred-citation:
   type: article
   title: "Elitzur.jl: Open-System Quantum Zeno Protocol Optimization and Equal-Damage 2D Biological Imaging"
@@ -17,6 +18,7 @@ preferred-citation:
     - family-names: "Güney"
       given-names: "Umut"
       affiliation: "Istanbul University"
+      orcid: "https://orcid.org/0009-0003-6530-0784"
   year: 2026
   month: 12
   doi: 10.5281/zenodo.25655582
