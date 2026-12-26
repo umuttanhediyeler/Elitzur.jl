@@ -141,18 +141,16 @@ Confocal HeLa & 9.23 (63.2\%) & 13.64 (78.3\%) & \textbf{15.69 (80.4\%)} \\
 
 \begin{figure*}[t]
   \centering
-  \makebox[\textwidth][c]{%
-    \begin{tabular}{@{}p{0.48\textwidth}@{\hspace{0.02\textwidth}}p{0.48\textwidth}@{}}
-      \centering\includegraphics[width=\linewidth,clip]{figures/fig_ground_truth.png} &
-      \centering\includegraphics[width=\linewidth,clip]{figures/fig_classical_laser.png} \\
-      \centering\footnotesize Ground Truth ($T \in [0.08, 1.00]$) &
-      \centering\footnotesize Classical Laser (PSNR: $8.41\text{ dB}$, Acc: $67.88\%$, Abs: $1000.0$) \\[8pt]
-      \centering\includegraphics[width=\linewidth,clip]{figures/fig_fixed_zeno.png} &
-      \centering\includegraphics[width=\linewidth,clip]{figures/fig_simplex_zeno.png} \\
-      \centering\footnotesize Fixed Zeno (PSNR: $15.00\text{ dB}$, Acc: $98.41\%$, Abs: $998.0$) &
-      \centering\footnotesize Simplex Zeno (PSNR: $15.13\text{ dB}$, Acc: $98.29\%$, Abs: $1002.7$)
-    \end{tabular}%
-  }
+  \begin{tabular}{@{}m{0.47\textwidth}@{\hspace{0.03\textwidth}}m{0.47\textwidth}@{}}
+    \includegraphics[width=\linewidth,height=0.22\textheight,keepaspectratio]{figures/fig_ground_truth.png} &
+    \includegraphics[width=\linewidth,height=0.22\textheight,keepaspectratio]{figures/fig_classical_laser.png} \\
+    \centering\footnotesize Ground Truth ($T \in [0.08, 1.00]$) &
+    \centering\footnotesize Classical Laser (PSNR: \PhantomLaserPSNR\text{ dB}, Acc: $67.88\%$, Abs: $1000.0$) \\[6pt]
+    \includegraphics[width=\linewidth,height=0.22\textheight,keepaspectratio]{figures/fig_fixed_zeno.png} &
+    \includegraphics[width=\linewidth,height=0.22\textheight,keepaspectratio]{figures/fig_simplex_zeno.png} \\
+    \centering\footnotesize Fixed Zeno (PSNR: \PhantomFixedPSNR\text{ dB}, Acc: $98.41\%$, Abs: $998.0$) &
+    \centering\footnotesize Simplex Zeno (PSNR: \PhantomSimplexPSNR\text{ dB}, Acc: $98.29\%$, Abs: $1002.7$)
+  \end{tabular}
   \caption{Equal-damage ($48\times 48$, 5-seed) 2D simulated reconstructions with per-panel PSNR, binary accuracy, and absorbed photons.}
   \label{fig:2d_grid}
 \end{figure*}
