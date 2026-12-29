@@ -1,3 +1,4 @@
+const TMP_RESULTS_DIR = mktempdir()
 using Elitzur
 using Test
 

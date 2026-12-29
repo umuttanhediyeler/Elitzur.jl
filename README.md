@@ -62,3 +62,16 @@ If you use `Elitzur.jl` in your research, please cite the accompanying preprint 
   url       = {https://doi.org/10.5281/zenodo.25655836}
 }
 ```
+
+## Quick Usage
+
+```julia
+using Elitzur
+# Run package API checks or inspect exported symbols
+names(Elitzur)
+```
+
+For full paper reproduction scripts, see `scripts/run_all.jl`.
+
+## Disclosure
+Parts of the tooling, documentation, and review workflows were assisted by AI/LLM tools and manually verified.
