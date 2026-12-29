@@ -3,6 +3,11 @@ module ZenoCore
 using LinearAlgebra
 
 export HardwareParams, ObjectParams, SimulationResult, run_zeno_protocol, observable_probabilities
+"""
+    HardwareParams
+
+Exported symbol from `Elitzur`.
+"""
 
 struct HardwareParams
     mirror_loss::Float64
@@ -14,11 +19,21 @@ end
 HardwareParams(mirror_loss::Float64) = HardwareParams(mirror_loss, 1.0, 0.0, 0.0)
 HardwareParams(mirror_loss::Float64, detector_eff::Float64, dark_count::Float64) =
     HardwareParams(mirror_loss, detector_eff, dark_count, 0.0)
+"""
+    ObjectParams
+
+Exported symbol from `Elitzur`.
+"""
 
 struct ObjectParams
     transmittance::Float64
     phase_shift::Float64
 end
+"""
+    SimulationResult
+
+Exported symbol from `Elitzur`.
+"""
 
 struct SimulationResult
     p_det0::Float64
@@ -48,6 +63,11 @@ function check_physical_invariants(rho::Matrix{ComplexF64}, p_abs::Float64, p_lo
 
     return trace_err
 end
+"""
+    run_zeno_protocol
+
+Exported symbol from `Elitzur`.
+"""
 
 function run_zeno_protocol(thetas::AbstractVector{Float64}, hw::HardwareParams, obj::ObjectParams; verify::Bool=true)
     T = obj.transmittance
@@ -94,6 +114,11 @@ function run_zeno_protocol(thetas::AbstractVector{Float64}, hw::HardwareParams, 
         rho
     )
 end
+"""
+    observable_probabilities
+
+Exported symbol from `Elitzur`.
+"""
 
 function observable_probabilities(res::SimulationResult, hw::HardwareParams)
     eta = hw.detector_eff

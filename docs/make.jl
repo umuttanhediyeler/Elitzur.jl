@@ -1,2 +1,3 @@
 using Documenter, Elitzur
-makedocs(; sitename="Elitzur.jl", modules=[Elitzur], pages=["Home" => "index.md"])
+makedocs(
+    checkdocs = :exports,; sitename="Elitzur.jl", modules=[Elitzur], pages=["Home" => "index.md"])

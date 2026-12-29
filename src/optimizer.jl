@@ -12,6 +12,11 @@ export OptimizationResult,
        optimize_multitone_zeno_angles,
        optimize_joint_N_and_angles,
        find_peak_cycle_count
+"""
+    OptimizationResult
+
+Exported symbol from `Elitzur`.
+"""
 
 struct OptimizationResult
     thetas::Vector{Float64}

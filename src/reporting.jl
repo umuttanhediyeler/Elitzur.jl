@@ -22,6 +22,11 @@ function rho_to_json(rho::Matrix{ComplexF64})
         "$(q)rho_10_im$(q): " * @sprintf("%.12f", imag(rho[2, 1])) *
         "}"
 end
+"""
+    export_protocol_recipe_json
+
+Exported symbol from `Elitzur`.
+"""
 
 function export_protocol_recipe_json(out_path::String, prof::LabProfile, obj::ObjectParams,
                                      opt_fixedN::OptimizationResult, joint_res::JointOptResult)

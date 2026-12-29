@@ -13,6 +13,11 @@ using ..ZenoPhaseDiagram
 export ImagingMetrics, ImagingExperimentResult, MultiSeedSummary,
        create_cell_phantom, save_pgm, load_pgm,
        run_2d_imaging_experiment, run_multiseed_2d_experiment, save_comparison_svg
+"""
+    ImagingMetrics
+
+Exported symbol from `Elitzur`.
+"""
 
 struct ImagingMetrics
     method::String
@@ -22,6 +27,11 @@ struct ImagingMetrics
     psnr_db::Float64
     binary_accuracy_pct::Float64
 end
+"""
+    ImagingExperimentResult
+
+Exported symbol from `Elitzur`.
+"""
 
 struct ImagingExperimentResult
     ground_truth::Matrix{Float64}
@@ -35,6 +45,11 @@ struct ImagingExperimentResult
     mse_improvement_pct::Float64
     elapsed_sec::Float64
 end
+"""
+    MultiSeedSummary
+
+Exported symbol from `Elitzur`.
+"""
 
 struct MultiSeedSummary
     first_run::ImagingExperimentResult

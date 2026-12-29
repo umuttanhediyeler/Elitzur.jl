@@ -28,6 +28,11 @@ function mutual_information_bits(p0, p1)
     end
     return mi
 end
+"""
+    fock_fisher_benchmark
+
+Exported symbol from `Elitzur`.
+"""
 
 function fock_fisher_benchmark(hw::HardwareParams, T::Float64)
     eta = hw.detector_eff

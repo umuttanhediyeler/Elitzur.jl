@@ -11,6 +11,11 @@ using ..ZenoOptimizer
 export LabProfile, GridCell, PhaseDiagramReport,
        load_lab_profile, run_phase_diagram_sweep, save_phase_diagram_csv,
        save_phase_diagram_svg, compare_lab_profiles, run_dephasing_sweep, save_dephasing_csv
+"""
+    LabProfile
+
+Exported symbol from `Elitzur`.
+"""
 
 struct LabProfile
     name::String
@@ -18,6 +23,11 @@ struct LabProfile
     N::Int
     min_mi_ratio::Float64
 end
+"""
+    GridCell
+
+Exported symbol from `Elitzur`.
+"""
 
 struct GridCell
     mirror_loss::Float64
@@ -35,6 +45,11 @@ struct GridCell
     thetas::Vector{Float64}
     healed::Bool
 end
+"""
+    PhaseDiagramReport
+
+Exported symbol from `Elitzur`.
+"""
 
 struct PhaseDiagramReport
     name::String
