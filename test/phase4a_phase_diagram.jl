@@ -7,15 +7,15 @@ using Printf
 
 root = joinpath(@__DIR__, "..")
 report = run_phase_diagram_sweep(joinpath(root, "configs", "phase_diagram_sweep.toml"))
-save_phase_diagram_csv(report, joinpath(root, "results", "phase_diagram.csv"))
-save_phase_diagram_svg(report, joinpath(root, "results", "phase_diagram_heatmap.svg"))
+save_phase_diagram_csv(report, joinpath(RESULTS_DIR, "phase_diagram.csv"))
+save_phase_diagram_svg(report, joinpath(RESULTS_DIR, "phase_diagram_heatmap.svg"))
 
 profile_paths = [
     joinpath(root, "configs", "ideal_theory.toml"),
     joinpath(root, "configs", "frontier_photonics_lab.toml"),
     joinpath(root, "configs", "standard_university_lab.toml")
 ]
-lab_rows = compare_lab_profiles(profile_paths, [0.0, 0.40], joinpath(root, "results", "lab_profiles_comparison.csv"))
+lab_rows = compare_lab_profiles(profile_paths, [0.0, 0.40], joinpath(RESULTS_DIR, "lab_profiles_comparison.csv"))
 
 @testset "Phase 4A: Two-Regime Phase Diagram (Zeno >=1x vs Classical <1x) & SVG" begin
     @test report.max_trace_error < 1e-12
@@ -24,9 +24,9 @@ lab_rows = compare_lab_profiles(profile_paths, [0.0, 0.40], joinpath(root, "resu
     @test all(r -> r.p_abs >= 1e-4 && r.mi > 0.1, lab_rows)
     # Haritada hem Zeno kazanan (>=1x) hem klasik kazanan (<1x) bolgeler gorunmeli
     @test 0.0 < report.zeno_win_pct < 100.0
-    @test isfile(joinpath(root, "results", "phase_diagram.csv"))
-    @test isfile(joinpath(root, "results", "phase_diagram_heatmap.svg"))
-    @test isfile(joinpath(root, "results", "lab_profiles_comparison.csv"))
+    @test isfile(joinpath(RESULTS_DIR, "phase_diagram.csv"))
+    @test isfile(joinpath(RESULTS_DIR, "phase_diagram_heatmap.svg"))
+    @test isfile(joinpath(RESULTS_DIR, "lab_profiles_comparison.csv"))
 end
 
 println("\n=== PHASE 4A: TWO-REGIME PHASE DIAGRAM (Dephasing = $(report.dephasing), N = $(report.N)) ===")

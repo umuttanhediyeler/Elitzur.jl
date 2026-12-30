@@ -1,3 +1,6 @@
+"""
+Two-regime phase diagram sweeps, lab profile comparison, dephasing sensitivity, and CSV/SVG exporters.
+"""
 module ZenoPhaseDiagram
 
 using TOML
@@ -14,9 +17,8 @@ export LabProfile, GridCell, PhaseDiagramReport,
 """
     LabProfile
 
-Exported symbol from `Elitzur`.
+Named hardware configuration loaded from TOML (`name`, `hw::HardwareParams`, cycle count `N`, and `min_mi_ratio`).
 """
-
 struct LabProfile
     name::String
     hw::HardwareParams
@@ -26,9 +28,8 @@ end
 """
     GridCell
 
-Exported symbol from `Elitzur`.
+Single `(mirror_loss, transmittance)` evaluation cell in a [`PhaseDiagramReport`](@ref) storing Zeno, laser, and Fock metrics.
 """
-
 struct GridCell
     mirror_loss::Float64
     transmittance::Float64
@@ -48,9 +49,8 @@ end
 """
     PhaseDiagramReport
 
-Exported symbol from `Elitzur`.
+Aggregated results of [`run_phase_diagram_sweep`](@ref) including parameter grids, `Matrix{GridCell}`, timing, and trace error diagnostics.
 """
-
 struct PhaseDiagramReport
     name::String
     N::Int
@@ -66,6 +66,11 @@ struct PhaseDiagramReport
     zeno_win_pct::Float64
 end
 
+"""
+    load_lab_profile(path::String) -> LabProfile
+
+Load a TOML hardware profile from `path` and return a [`LabProfile`](@ref).
+"""
 function load_lab_profile(path::String)
     cfg = TOML.parsefile(path)
     hw = HardwareParams(
@@ -107,6 +112,11 @@ function build_cell(gamma::Float64, T::Float64, eta::Float64, pd::Float64, deph:
     end
 end
 
+"""
+    run_phase_diagram_sweep(config_path::String) -> PhaseDiagramReport
+
+Run a multi-threaded 2D mirror-loss vs. transmittance sweep specified by `config_path`. Returns a [`PhaseDiagramReport`](@ref).
+"""
 function run_phase_diagram_sweep(config_path::String)
     t0 = time()
     cfg = TOML.parsefile(config_path)
@@ -159,6 +169,11 @@ function run_phase_diagram_sweep(config_path::String)
                               max_err, anomalies_detected, anomalies_healed, win_pct)
 end
 
+"""
+    save_phase_diagram_csv(report, out_path) -> String
+
+Write all cells of `report::PhaseDiagramReport` to CSV at `out_path`. Returns `out_path`.
+"""
 function save_phase_diagram_csv(report::PhaseDiagramReport, out_path::String)
     open(out_path, "w") do io
         println(io, "mirror_loss,transmittance,textbook_bpd,opt_bpd,laser_bpd,fock_bpd,adv_vs_laser,adv_vs_fock,gain_vs_textbook_pct,opt_mi,opt_p_abs,max_trace_error,healed")
@@ -197,6 +212,11 @@ function heat_color(val::Float64, vmax::Float64)
     return "rgb($r,$g,$b)", txt
 end
 
+"""
+    save_phase_diagram_svg(report, out_path) -> String
+
+Render a two-regime heatmap SVG of `report::PhaseDiagramReport` to `out_path`. Returns `out_path`.
+"""
 function save_phase_diagram_svg(report::PhaseDiagramReport, out_path::String)
     nT = length(report.transmittances); nG = length(report.mirror_losses)
     cell_w = 70; cell_h = 38; left_m = 108; top_m = 92
@@ -267,6 +287,11 @@ function save_phase_diagram_svg(report::PhaseDiagramReport, out_path::String)
     end
 end
 
+"""
+    compare_lab_profiles(profile_paths, T_list, out_csv) -> Vector
+
+Benchmark TOML profiles in `profile_paths` across transmittances `T_list`, save summary CSV to `out_csv`, and return summary rows.
+"""
 function compare_lab_profiles(profile_paths::Vector{String}, T_list::Vector{Float64}, out_csv::String)
     rows = NamedTuple[]
     for path in profile_paths
@@ -291,6 +316,11 @@ function compare_lab_profiles(profile_paths::Vector{String}, T_list::Vector{Floa
     return rows
 end
 
+"""
+    run_dephasing_sweep(hw_base, N, obj, deph_vals) -> Vector
+
+Evaluate Zeno efficiency across dephasing rates `deph_vals` from `hw_base` for `N` cycles and `obj`. Returns per-rate metric rows.
+"""
 function run_dephasing_sweep(hw_base::HardwareParams, N::Int, obj::ObjectParams, deph_vals::Vector{Float64})
     rows = Vector{NamedTuple}(undef, length(deph_vals))
     @threads for i in eachindex(deph_vals)
@@ -304,6 +334,11 @@ function run_dephasing_sweep(hw_base::HardwareParams, N::Int, obj::ObjectParams,
     return rows
 end
 
+"""
+    save_dephasing_csv(rows, out_path) -> String
+
+Write dephasing sweep `rows` to CSV at `out_path`. Returns `out_path`.
+"""
 function save_dephasing_csv(rows, out_path::String)
     open(out_path, "w") do io
         println(io, "dephasing,textbook_bpd,opt_bpd,adv_vs_laser,p_absorbed,max_trace_error")

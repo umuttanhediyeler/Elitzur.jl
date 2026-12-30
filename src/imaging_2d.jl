@@ -1,3 +1,6 @@
+"""
+Zero-dependency 2D equal-damage in-silico biological imaging, PGM I/O, and multi-seed benchmark pipelines.
+"""
 module ZenoImaging2D
 
 using TOML
@@ -16,9 +19,8 @@ export ImagingMetrics, ImagingExperimentResult, MultiSeedSummary,
 """
     ImagingMetrics
 
-Exported symbol from `Elitzur`.
+Reconstruction metrics for one imaging method (`method`, `photons_per_pixel`, `total_absorbed_photons`, `rmse`, `psnr_db`, `binary_accuracy_pct`).
 """
-
 struct ImagingMetrics
     method::String
     photons_per_pixel::Float64
@@ -30,9 +32,8 @@ end
 """
     ImagingExperimentResult
 
-Exported symbol from `Elitzur`.
+Single-seed 2D imaging comparison containing ground truth, reconstructed images, [`ImagingMetrics`](@ref), damage target, and runtime.
 """
-
 struct ImagingExperimentResult
     ground_truth::Matrix{Float64}
     laser_img::Matrix{Float64}
@@ -48,9 +49,8 @@ end
 """
     MultiSeedSummary
 
-Exported symbol from `Elitzur`.
+Multi-seed mean and standard deviation summary produced by [`run_multiseed_2d_experiment`](@ref).
 """
-
 struct MultiSeedSummary
     first_run::ImagingExperimentResult
     n_seeds::Int
@@ -67,6 +67,11 @@ struct MultiSeedSummary
     elapsed_sec::Float64
 end
 
+"""
+    create_cell_phantom(sz=48) -> Matrix{Float64}
+
+Generate a synthetic `sz x sz` cell transmittance phantom with pixel values in `[0, 1]`.
+"""
 function create_cell_phantom(sz::Int=48)
     img = ones(Float64, sz, sz)
     cy, cx = (sz + 1) / 2.0, (sz + 1) / 2.0
@@ -89,6 +94,11 @@ function create_cell_phantom(sz::Int=48)
     return img
 end
 
+"""
+    save_pgm(path, img) -> String
+
+Write normalized `[0, 1]` grayscale matrix `img` to an ASCII PGM (`P2`) file at `path`. Returns `path`.
+"""
 function save_pgm(path::String, img::Matrix{Float64})
     rows, cols = size(img)
     open(path, "w") do io
@@ -102,6 +112,11 @@ function save_pgm(path::String, img::Matrix{Float64})
     end
 end
 
+"""
+    load_pgm(path) -> Matrix{Float64}
+
+Read an ASCII PGM (`P2`) file at `path` and return a `Matrix{Float64}` normalized to `[0, 1]`.
+"""
 function load_pgm(path::String)
     bytes = read(path); n = length(bytes); pos = 1
     function next_token()
@@ -244,8 +259,13 @@ function empirical_tone_distribution(gt::Matrix{Float64})
     return tones, [counts[t] / length(gt) for t in tones]
 end
 
+"""
+    run_2d_imaging_experiment(config_path; seed_override=nothing, base_dir=..., results_dir=nothing) -> ImagingExperimentResult
+
+Run an equal-damage 2D imaging comparison configured by `config_path`, optionally overriding seed, `base_dir`, and `results_dir`. Returns an [`ImagingExperimentResult`](@ref).
+"""
 function run_2d_imaging_experiment(config_path::String; seed_override::Union{Nothing, Int}=nothing,
-                                   base_dir::String=dirname(dirname(abspath(config_path))))
+                                   base_dir::String=dirname(dirname(abspath(config_path))), results_dir::Union{Nothing,String}=nothing)
     t0 = time()
     cfg = TOML.parsefile(config_path)
     prof_path = isabspath(String(cfg["profile_path"])) ? String(cfg["profile_path"]) : joinpath(base_dir, String(cfg["profile_path"]))
@@ -256,7 +276,7 @@ function run_2d_imaging_experiment(config_path::String; seed_override::Union{Not
 
     pgm_rel = String(get(cfg, "input_pgm", ""))
     if !isempty(pgm_rel)
-        pgm_path = isabspath(pgm_rel) ? pgm_rel : joinpath(base_dir, pgm_rel)
+        pgm_path = results_dir !== nothing ? joinpath(results_dir, basename(pgm_rel)) : (isabspath(pgm_rel) ? pgm_rel : joinpath(base_dir, pgm_rel))
         !isfile(pgm_path) && save_pgm(pgm_path, create_cell_phantom(sz))
         gt = load_pgm(pgm_path)
     else
@@ -284,10 +304,15 @@ function run_2d_imaging_experiment(config_path::String; seed_override::Union{Not
     )
 end
 
-function run_multiseed_2d_experiment(config_path::String)
+"""
+    run_multiseed_2d_experiment(config_path; results_dir=nothing) -> MultiSeedSummary
+
+Run [`run_2d_imaging_experiment`](@ref) across all seeds in `config_path` (writing generated phantoms to `results_dir` when provided) and return a [`MultiSeedSummary`](@ref).
+"""
+function run_multiseed_2d_experiment(config_path::String; results_dir::Union{Nothing,String}=nothing)
     t0 = time()
     seeds = Int.(TOML.parsefile(config_path)["seeds"])
-    runs = [run_2d_imaging_experiment(config_path; seed_override=s) for s in seeds]
+    runs = [run_2d_imaging_experiment(config_path; seed_override=s, results_dir=results_dir) for s in seeds]
     ms(v) = (mean(v), length(v) > 1 ? std(v) : 0.0)
     return MultiSeedSummary(
         runs[1], length(seeds),
@@ -304,6 +329,11 @@ function run_multiseed_2d_experiment(config_path::String)
     )
 end
 
+"""
+    save_comparison_svg(res, out_path) -> String
+
+Render a side-by-side SVG comparison of reconstructions in `res::ImagingExperimentResult` to `out_path`. Returns `out_path`.
+"""
 function save_comparison_svg(res::ImagingExperimentResult, out_path::String)
     rows, cols = size(res.ground_truth)
     px = 6; panel_w = cols * px; panel_h = rows * px

@@ -1,3 +1,6 @@
+"""
+Quantum and classical Fisher information, Cramer-Rao bounds, and binary shadow mutual-information benchmarks.
+"""
 module ZenoMetrology
 
 using LinearAlgebra
@@ -13,6 +16,11 @@ export fock_fisher_benchmark,
        coherent_laser_interferometer_benchmark,
        zeno_shadow_metrics
 
+"""
+    mutual_information_bits(p0, p1) -> Float64
+
+Compute binary-hypothesis Shannon mutual information (bits) between outcome distributions `p0` and `p1`.
+"""
 function mutual_information_bits(p0, p1)
     mi = 0.0
     for i in 1:length(p0)
@@ -29,11 +37,10 @@ function mutual_information_bits(p0, p1)
     return mi
 end
 """
-    fock_fisher_benchmark
+    fock_fisher_benchmark(hw, T) -> NamedTuple
 
-Exported symbol from `Elitzur`.
+Single-Fock transmittance Fisher benchmark for `hw::HardwareParams` and transmittance `T`. Returns `(fisher_info, p_absorbed, info_per_damage)`.
 """
-
 function fock_fisher_benchmark(hw::HardwareParams, T::Float64)
     eta = hw.detector_eff
     pd = hw.dark_count
@@ -44,6 +51,11 @@ function fock_fisher_benchmark(hw::HardwareParams, T::Float64)
     return (fisher_info = fi, p_absorbed = p_abs, info_per_damage = fi / p_abs)
 end
 
+"""
+    coherent_laser_fisher_benchmark(hw, T; mean_photons=1.0) -> NamedTuple
+
+Coherent laser Fisher benchmark for `hw`, transmittance `T`, and `mean_photons`. Returns `(fisher_info, p_absorbed, info_per_damage)`.
+"""
 function coherent_laser_fisher_benchmark(hw::HardwareParams, T::Float64; mean_photons::Float64=1.0)
     eta = hw.detector_eff
     pd = hw.dark_count
@@ -54,6 +66,11 @@ function coherent_laser_fisher_benchmark(hw::HardwareParams, T::Float64; mean_ph
     return (fisher_info = fi, p_absorbed = n_abs, info_per_damage = fi / n_abs)
 end
 
+"""
+    zeno_fisher_metrics(thetas, hw, obj) -> NamedTuple
+
+Evaluate transmittance Fisher information, absorption, and advantage ratios for angles `thetas`, `hw`, and `obj`. Returns a named tuple of metrics.
+"""
 function zeno_fisher_metrics(thetas::AbstractVector{Float64}, hw::HardwareParams, obj::ObjectParams)
     T = obj.transmittance
     h = min(1e-5, T / 4.0, (1.0 - T) / 4.0)
@@ -90,6 +107,11 @@ function zeno_fisher_metrics(thetas::AbstractVector{Float64}, hw::HardwareParams
 end
 
 # 2x2 Multi-parameter Fisher Information Matrix for (T, phi)
+"""
+    zeno_fisher_matrix(thetas, hw, obj) -> NamedTuple
+
+Compute the 2x2 joint Fisher matrix for `(transmittance, phase_shift)` given `thetas`, `hw`, and `obj`. Returns `(F, det, crb_T, crb_phi)`.
+"""
 function zeno_fisher_matrix(thetas::AbstractVector{Float64}, hw::HardwareParams, obj::ObjectParams)
     T = obj.transmittance
     phi = obj.phase_shift
@@ -121,6 +143,11 @@ function zeno_fisher_matrix(thetas::AbstractVector{Float64}, hw::HardwareParams,
     return (F = F, det = detF, crb_T = crb_T, crb_phi = crb_phi)
 end
 
+"""
+    fock_shadow_benchmark(hw, T_obj) -> NamedTuple
+
+Single-Fock binary presence/absence benchmark for `hw` and `T_obj`. Returns `(mutual_info, p_absorbed, bits_per_damage)`.
+"""
 function fock_shadow_benchmark(hw::HardwareParams, T_obj::Float64)
     eta = hw.detector_eff
     pd = hw.dark_count
@@ -146,6 +173,11 @@ function poisson_probs(lam::Float64, kmax::Int)
     return probs
 end
 
+"""
+    coherent_laser_shadow_benchmark(hw, T_obj) -> NamedTuple
+
+Optimize coherent laser photon flux for binary shadow detection of `T_obj` under `hw`. Returns `(mutual_info, optimal_mu, bits_per_damage)`.
+"""
 function coherent_laser_shadow_benchmark(hw::HardwareParams, T_obj::Float64)
     eta = hw.detector_eff
     pd = hw.dark_count
@@ -167,6 +199,11 @@ function coherent_laser_shadow_benchmark(hw::HardwareParams, T_obj::Float64)
 end
 
 # Full two-port balanced Mach-Zehnder interferometer (joint Poisson statistics of dark & bright ports)
+"""
+    coherent_laser_interferometer_benchmark(hw, obj) -> NamedTuple
+
+Phase-sensitive coherent interferometer benchmark for `obj::ObjectParams` under `hw`. Returns `(mutual_info, optimal_mu, bits_per_damage)`.
+"""
 function coherent_laser_interferometer_benchmark(hw::HardwareParams, obj::ObjectParams)
     eta = hw.detector_eff
     pd = hw.dark_count
@@ -217,6 +254,11 @@ function coherent_laser_interferometer_benchmark(hw::HardwareParams, obj::Object
     return (mutual_info = best_mi, optimal_mu = best_mu, bits_per_damage = best_bpd)
 end
 
+"""
+    zeno_shadow_metrics(thetas, hw, obj) -> NamedTuple
+
+Compute Zeno binary shadow mutual information, absorption, and classical advantage ratios for `thetas`, `hw`, and `obj`. Returns a named tuple.
+"""
 function zeno_shadow_metrics(thetas::AbstractVector{Float64}, hw::HardwareParams, obj::ObjectParams)
     res0 = run_zeno_protocol(thetas, hw, ObjectParams(1.0, 0.0))
     res1 = run_zeno_protocol(thetas, hw, obj)

@@ -1,4 +1,4 @@
-const TMP_RESULTS_DIR = mktempdir()
+const RESULTS_DIR = get(ENV, "ELITZUR_RESULTS_DIR", mktempdir())
 using Elitzur
 using Test
 

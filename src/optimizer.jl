@@ -1,3 +1,6 @@
+"""
+Simplex-constrained BFGS beam-splitter angle optimization for single-tone, multi-tone, and joint cycle-count protocols.
+"""
 module ZenoOptimizer
 
 using LinearAlgebra
@@ -15,9 +18,8 @@ export OptimizationResult,
 """
     OptimizationResult
 
-Exported symbol from `Elitzur`.
+Output of [`optimize_zeno_angles`](@ref) storing optimal `thetas`, `bits_per_damage`, `mutual_info`, `p_absorbed`, advantages, and `converged`.
 """
-
 struct OptimizationResult
     thetas::Vector{Float64}
     bits_per_damage::Float64
@@ -32,6 +34,11 @@ struct OptimizationResult
     converged::Bool
 end
 
+"""
+    MultiToneOptResult
+
+Output of [`optimize_multitone_zeno_angles`](@ref) storing `thetas`, textbook vs. optimized Bayes MSE, `mse_improvement_pct`, and `converged`.
+"""
 struct MultiToneOptResult
     thetas::Vector{Float64}
     textbook_expected_mse::Float64
@@ -41,6 +48,11 @@ struct MultiToneOptResult
     converged::Bool
 end
 
+"""
+    JointOptResult
+
+Output of [`optimize_joint_N_and_angles`](@ref) storing `best_N`, `best_result::OptimizationResult`, and all evaluated `candidates`.
+"""
 struct JointOptResult
     best_N::Int
     best_result::OptimizationResult
@@ -249,6 +261,11 @@ function bfgs_minimize(f, u0::Vector{Float64}; max_iter::Int=120, gtol::Float64=
     return u, fx, converged
 end
 
+"""
+    optimize_zeno_angles(N, hw, obj; min_mi_ratio=0.75, max_iter=120) -> OptimizationResult
+
+Optimize `N` beam-splitter angles on the simplex `sum(thetas) == pi/2` via BFGS for `hw` and `obj`. Returns an [`OptimizationResult`](@ref).
+"""
 function optimize_zeno_angles(N::Int, hw::HardwareParams, obj::ObjectParams;
                               min_mi::Float64=0.0, min_mi_ratio::Float64=0.50)
     textbook_thetas = fill((π / 2) / N, N)
@@ -307,6 +324,11 @@ function optimize_zeno_angles(N::Int, hw::HardwareParams, obj::ObjectParams;
     )
 end
 
+"""
+    optimize_multitone_zeno_angles(N, hw, tones, fracs, dmg_per_pixel; max_iter=80) -> MultiToneOptResult
+
+Optimize `N` simplex-constrained Zeno angles to minimize finite-probe Bayes MSE across `tones` with weights `fracs` at `dmg_per_pixel`. Returns a [`MultiToneOptResult`](@ref).
+"""
 function optimize_multitone_zeno_angles(N::Int, hw::HardwareParams,
                                         tones::Vector{Float64}, fracs::Vector{Float64},
                                         damage_per_pixel_avg::Float64)
@@ -338,6 +360,11 @@ function optimize_multitone_zeno_angles(N::Int, hw::HardwareParams,
     return MultiToneOptResult(best_thetas, tb_mse, best_mse, improv_pct, max_err, best_conv)
 end
 
+"""
+    optimize_joint_N_and_angles(N_candidates, hw, obj; min_mi_ratio=0.75) -> JointOptResult
+
+Jointly optimize cycle count `N` over `N_candidates` and beam-splitter angles for `hw` and `obj`. Returns a [`JointOptResult`](@ref).
+"""
 function optimize_joint_N_and_angles(N_candidates::Vector{Int}, hw::HardwareParams, obj::ObjectParams;
                                      min_mi_ratio::Float64=0.50)
     results = Vector{Tuple{Int, OptimizationResult}}(undef, length(N_candidates))
@@ -349,6 +376,11 @@ function optimize_joint_N_and_angles(N_candidates::Vector{Int}, hw::HardwarePara
     return JointOptResult(results[best_idx][1], results[best_idx][2], results)
 end
 
+"""
+    find_peak_cycle_count(N_list, hw, obj) -> NamedTuple
+
+Sweep fixed-angle Zeno efficiency over `N_list` for `hw` and `obj` to locate the peak cycle count. Returns a named tuple of peak diagnostics.
+"""
 function find_peak_cycle_count(N_list::AbstractVector{Int}, hw::HardwareParams, obj::ObjectParams)
     rows = NamedTuple[]
     best_N = N_list[1]; best_bpd = -1.0

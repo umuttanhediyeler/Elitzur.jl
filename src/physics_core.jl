@@ -1,14 +1,16 @@
+"""
+Core open-quantum-system Kraus evolution engine, parameter types, and detector probability models.
+"""
 module ZenoCore
 
 using LinearAlgebra
 
 export HardwareParams, ObjectParams, SimulationResult, run_zeno_protocol, observable_probabilities
 """
-    HardwareParams
+    HardwareParams(mirror_loss, detector_eff=1.0, dark_count=0.0, dephasing=0.0)
 
-Exported symbol from `Elitzur`.
+Open-system optical cavity and detector parameters (`mirror_loss`, `detector_eff`, `dark_count`, `dephasing`).
 """
-
 struct HardwareParams
     mirror_loss::Float64
     detector_eff::Float64
@@ -20,11 +22,10 @@ HardwareParams(mirror_loss::Float64) = HardwareParams(mirror_loss, 1.0, 0.0, 0.0
 HardwareParams(mirror_loss::Float64, detector_eff::Float64, dark_count::Float64) =
     HardwareParams(mirror_loss, detector_eff, dark_count, 0.0)
 """
-    ObjectParams
+    ObjectParams(transmittance, phase_shift)
 
-Exported symbol from `Elitzur`.
+Optical properties of an interrogated sample pixel: intensity `transmittance` in `[0, 1]` and `phase_shift` in radians.
 """
-
 struct ObjectParams
     transmittance::Float64
     phase_shift::Float64
@@ -32,9 +33,8 @@ end
 """
     SimulationResult
 
-Exported symbol from `Elitzur`.
+Output of [`run_zeno_protocol`](@ref) storing `p_det0`, `p_det1`, `p_absorbed`, `p_mirror_loss`, `max_trace_error`, and `rho_final`.
 """
-
 struct SimulationResult
     p_det0::Float64
     p_det1::Float64
@@ -64,11 +64,10 @@ function check_physical_invariants(rho::Matrix{ComplexF64}, p_abs::Float64, p_lo
     return trace_err
 end
 """
-    run_zeno_protocol
+    run_zeno_protocol(thetas, hw, obj; verify=true) -> SimulationResult
 
-Exported symbol from `Elitzur`.
+Simulate an open-system Quantum Zeno sequence via Kraus evolution. Arguments: beam-splitter angles `thetas`, `hw::HardwareParams`, `obj::ObjectParams`, and optional invariant check `verify`. Returns a [`SimulationResult`](@ref).
 """
-
 function run_zeno_protocol(thetas::AbstractVector{Float64}, hw::HardwareParams, obj::ObjectParams; verify::Bool=true)
     T = obj.transmittance
     phi = obj.phase_shift
@@ -115,11 +114,10 @@ function run_zeno_protocol(thetas::AbstractVector{Float64}, hw::HardwareParams, 
     )
 end
 """
-    observable_probabilities
+    observable_probabilities(res, hw) -> NTuple{4, Float64}
 
-Exported symbol from `Elitzur`.
+Map ideal probabilities in `res::SimulationResult` through detector efficiency and dark counts in `hw::HardwareParams`. Returns `(p00, p10, p01, p11)`.
 """
-
 function observable_probabilities(res::SimulationResult, hw::HardwareParams)
     eta = hw.detector_eff
     pd = hw.dark_count

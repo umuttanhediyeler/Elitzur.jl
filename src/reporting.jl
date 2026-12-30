@@ -1,3 +1,6 @@
+"""
+Protocol recipe JSON export and N-cycle Fisher information curve CSV/SVG reporting utilities.
+"""
 module ZenoReporting
 
 using Printf
@@ -23,11 +26,10 @@ function rho_to_json(rho::Matrix{ComplexF64})
         "}"
 end
 """
-    export_protocol_recipe_json
+    export_protocol_recipe_json(out_path, prof, obj, opt_fixedN, joint_res) -> String
 
-Exported symbol from `Elitzur`.
+Write an experimental protocol recipe for `prof::LabProfile`, `obj::ObjectParams`, `opt_fixedN`, and `joint_res` to JSON at `out_path`. Returns `out_path`.
 """
-
 function export_protocol_recipe_json(out_path::String, prof::LabProfile, obj::ObjectParams,
                                      opt_fixedN::OptimizationResult, joint_res::JointOptResult)
     q = Char(34)
@@ -78,6 +80,11 @@ function export_protocol_recipe_json(out_path::String, prof::LabProfile, obj::Ob
     end
 end
 
+"""
+    run_fisher_info_curve(hw, obj, N_vals) -> Vector
+
+Sweep Zeno, laser, and Fock Fisher information per absorbed photon across cycle counts `N_vals` for `hw` and `obj`. Returns metric rows.
+"""
 function run_fisher_info_curve(hw::HardwareParams, obj::ObjectParams, N_vals::Vector{Int})
     fock_ref = fock_fisher_benchmark(hw, obj.transmittance).info_per_damage
     laser_ref = coherent_laser_fisher_benchmark(hw, obj.transmittance).info_per_damage
@@ -98,6 +105,11 @@ function run_fisher_info_curve(hw::HardwareParams, obj::ObjectParams, N_vals::Ve
     return rows
 end
 
+"""
+    save_fisher_info_csv(rows, out_path) -> String
+
+Save Fisher information sweep `rows` to CSV at `out_path`. Returns `out_path`.
+"""
 function save_fisher_info_csv(rows, out_path::String)
     open(out_path, "w") do io
         println(io, "N,zeno_fisher_per_damage,fock_fisher_per_damage,laser_fisher_per_damage,adv_vs_laser,adv_vs_fock,p_absorbed")
@@ -108,6 +120,11 @@ function save_fisher_info_csv(rows, out_path::String)
     end
 end
 
+"""
+    save_fisher_info_svg(rows, out_path; title=...) -> String
+
+Render an SVG plot of Fisher information per absorbed photon from `rows` to `out_path`. Returns `out_path`.
+"""
 function save_fisher_info_svg(rows, out_path::String; title::String="Fisher Information per Absorbed Photon (N-Cycle Sweep)")
     w = 820; h = 440
     left_m = 82; right_m = 40; top_m = 72; bot_m = 68

@@ -28,10 +28,22 @@ Pure-Julia **Quantum Zeno & Interaction-Free Imaging** simulation and protocol o
 ![Peripheral Blood Smear](results/real_blood_cell_comparison.svg)
 ![Confocal HeLa Cells](results/real_hela_cell_comparison.svg)
 
+## Usage Example
+
+```julia
+using Elitzur
+
+hw = HardwareParams(0.005, 0.95, 1e-5, 0.002)
+obj = ObjectParams(0.25, 0.0)
+thetas = fill((pi / 2) / 20, 20)
+res = run_zeno_protocol(thetas, hw, obj)
+println("P(det0)=", round(res.p_det0; digits=4), " P(abs)=", round(res.p_absorbed; digits=4))
+```
+
 ## Quick Start
 
 ```bash
-julia --threads=auto run_all.jl
+julia --threads=auto scripts/run_all.jl
 ```
 
 Runs the full verification suite (**666 automated tests**), metrology benchmarks, phase diagrams, and 2D imaging experiments.
@@ -62,16 +74,5 @@ If you use `Elitzur.jl` in your research, please cite the accompanying preprint 
   url       = {https://doi.org/10.5281/zenodo.25655836}
 }
 ```
-
-## Quick Usage
-
-```julia
-using Elitzur
-# Run package API checks or inspect exported symbols
-names(Elitzur)
-```
-
-For full paper reproduction scripts, see `scripts/run_all.jl`.
-
 ## Disclosure
 Parts of the tooling, documentation, and review workflows were assisted by AI/LLM tools and manually verified.

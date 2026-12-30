@@ -6,13 +6,13 @@ using Test
 using Printf
 
 root = joinpath(@__DIR__, "..")
-summary = run_multiseed_2d_experiment(joinpath(root, "configs", "imaging_2d.toml"))
+summary = run_multiseed_2d_experiment(joinpath(root, "configs", "imaging_2d.toml"); results_dir=RESULTS_DIR)
 res = summary.first_run
-save_comparison_svg(res, joinpath(root, "results", "2d_imaging_comparison.svg"))
+save_comparison_svg(res, joinpath(RESULTS_DIR, "2d_imaging_comparison.svg"))
 
 @testset "Phase 4B: Equal-Damage + Simplex (sum=pi/2) Finite-M 2D Imaging" begin
-    @test isfile(joinpath(root, "results", "cell_phantom.pgm"))
-    @test isfile(joinpath(root, "results", "2d_imaging_comparison.svg"))
+    @test isfile(joinpath(RESULTS_DIR, "cell_phantom.pgm"))
+    @test isfile(joinpath(RESULTS_DIR, "2d_imaging_comparison.svg"))
     target = res.target_total_damage
     @test abs(summary.laser_dmg - target) / target < 0.02
     @test abs(summary.tb_dmg - target) / target < 0.02

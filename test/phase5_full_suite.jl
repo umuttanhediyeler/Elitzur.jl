@@ -18,23 +18,23 @@ j_spad  = optimize_joint_N_and_angles(N_cands, hw_spad,  ObjectParams(0.25, 0.0)
 
 deph_grid = [0.0, 0.0005, 0.002, 0.01, 0.03, 0.08, 0.20, 0.50]
 deph_rows = run_dephasing_sweep(hw_snspd, 20, ObjectParams(0.10, 0.0), deph_grid)
-save_dephasing_csv(deph_rows, joinpath(root, "results", "dephasing_sweep.csv"))
+save_dephasing_csv(deph_rows, joinpath(RESULTS_DIR, "dephasing_sweep.csv"))
 
 # Protokol Recetesi (JSON + ham yogunluk matrisi) ve Fisher Bilgisi Egrisi (CSV + SVG)
 recipe_obj = ObjectParams(0.25, 0.0)
 opt_recipe_20 = optimize_zeno_angles(20, hw_snspd, recipe_obj; min_mi_ratio=0.50)
-recipe_json_path = joinpath(root, "results", "protocol_recipe.json")
+recipe_json_path = joinpath(RESULTS_DIR, "protocol_recipe.json")
 export_protocol_recipe_json(recipe_json_path, prof_snspd, recipe_obj, opt_recipe_20, j_snspd)
 
 fisher_N_grid = [1, 2, 5, 10, 15, 20, 30, 40, 60, 80, 100, 150, 200, 300]
 fisher_rows = run_fisher_info_curve(hw_snspd, recipe_obj, fisher_N_grid)
-fisher_csv_path = joinpath(root, "results", "fisher_info_curve.csv")
-fisher_svg_path = joinpath(root, "results", "fisher_info_per_damage.svg")
+fisher_csv_path = joinpath(RESULTS_DIR, "fisher_info_curve.csv")
+fisher_svg_path = joinpath(RESULTS_DIR, "fisher_info_per_damage.svg")
 save_fisher_info_csv(fisher_rows, fisher_csv_path)
 save_fisher_info_svg(fisher_rows, fisher_svg_path)
 
 @testset "Phase 5: Phase-Contrast, Interior Peak N*, Recipe JSON, Fisher SVG, Stress Test & PGM" begin
-    @test isfile(joinpath(root, "results", "dephasing_sweep.csv"))
+    @test isfile(joinpath(RESULTS_DIR, "dephasing_sweep.csv"))
     @test isfile(recipe_json_path)
     @test isfile(fisher_csv_path)
     @test isfile(fisher_svg_path)
@@ -82,7 +82,7 @@ save_fisher_info_svg(fisher_rows, fisher_svg_path)
     @test max_stress_err < 1e-12
 
     ph = create_cell_phantom(40)
-    tmp_pgm = joinpath(root, "results", "test_roundtrip.pgm")
+    tmp_pgm = joinpath(RESULTS_DIR, "test_roundtrip.pgm")
     save_pgm(tmp_pgm, ph)
     ph_loaded = load_pgm(tmp_pgm)
     @test size(ph) == size(ph_loaded)

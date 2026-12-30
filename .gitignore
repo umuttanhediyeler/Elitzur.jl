@@ -6,3 +6,4 @@ results/*.pgm
 !results/real_blood_cell.pgm
 !results/real_hela_cell.pgm
 Manifest.toml
+docs/build/
